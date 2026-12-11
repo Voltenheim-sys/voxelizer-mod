@@ -192,7 +192,7 @@ public final class VoxelGameTests {
 
         be.coreContainer().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST));
         h.assertTrue(be.function() == com.voxelizer.function.VoxelFunction.STORAGE, "chest core gives storage");
-        h.assertTrue(be.itemHandler() != null, "storage exposes an item handler");
+        h.assertTrue(be.itemHandler(null) != null, "storage exposes an item handler");
         be.storageContainer().setItem(3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 5));
 
         // Chest -> barrel keeps the contents (both are storage).
@@ -217,6 +217,31 @@ public final class VoxelGameTests {
         h.assertTrue(dropped == 5, "5 diamonds dropped, found " + dropped);
         h.assertTrue(com.voxelizer.function.VoxelFunction.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT))
                 == com.voxelizer.function.VoxelFunction.NONE, "dirt has no function");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void furnaceFunctionSmelts(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        h.setBlock(MID, Blocks.COBBLESTONE);
+        BlockPos abs = h.absolutePos(MID);
+        VoxelOps.convert(level, abs, null);
+        VoxelSpaceBlockEntity be = (VoxelSpaceBlockEntity) level.getBlockEntity(abs);
+        be.coreContainer().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FURNACE));
+        h.assertTrue(be.function() == com.voxelizer.function.VoxelFunction.FURNACE, "furnace core gives furnace");
+
+        var inv = be.furnace().container();
+        inv.setItem(com.voxelizer.function.FurnaceLogic.INPUT, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RAW_IRON, 2));
+        inv.setItem(com.voxelizer.function.FurnaceLogic.FUEL, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL, 1));
+        // Hoppers may only put fuel in the fuel slot from the side.
+        h.assertTrue(!inv.canPlaceItemThroughFace(com.voxelizer.function.FurnaceLogic.FUEL,
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT), Direction.NORTH), "dirt is not fuel");
+
+        for (int t = 0; t < 201; t++) be.furnace().tick(level, abs, net.minecraft.world.item.crafting.RecipeType.SMELTING);
+        net.minecraft.world.item.ItemStack out = inv.getItem(com.voxelizer.function.FurnaceLogic.RESULT);
+        h.assertTrue(out.is(net.minecraft.world.item.Items.IRON_INGOT) && out.getCount() == 1, "one iron ingot after 200 ticks, got " + out);
+        h.assertTrue(be.furnace().isLit(), "coal still burning");
+        h.assertTrue(be.itemHandler(Direction.DOWN) != null, "furnace exposes sided item access");
         h.succeed();
     }
 }

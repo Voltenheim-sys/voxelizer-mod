@@ -18,7 +18,10 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
+import com.voxelizer.registry.ModBlockEntities;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -137,7 +140,7 @@ public class VoxelSpaceBlock extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        space.function().open(player, level, pos, space.storageContainer(), space.functionTitle());
+        space.function().open(player, level, pos, space);
         return InteractionResult.CONSUME;
     }
 
@@ -147,6 +150,14 @@ public class VoxelSpaceBlock extends BaseEntityBlock {
             space.dropFunctionContents();
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        // Only furnace-type functions do anything per tick; the ticker returns at once otherwise.
+        return level.isClientSide ? null
+                : createTickerHelper(type, ModBlockEntities.VOXEL_SPACE.get(), VoxelSpaceBlockEntity::serverTick);
     }
 
     @Override
@@ -159,6 +170,9 @@ public class VoxelSpaceBlock extends BaseEntityBlock {
         // Comparators read the storage like a chest.
         if (level.getBlockEntity(pos) instanceof VoxelSpaceBlockEntity space && space.function() == VoxelFunction.STORAGE) {
             return AbstractContainerMenu.getRedstoneSignalFromContainer(space.storageContainer());
+        }
+        if (level.getBlockEntity(pos) instanceof VoxelSpaceBlockEntity space && space.function().cookingType() != null) {
+            return AbstractContainerMenu.getRedstoneSignalFromContainer(space.furnace().container());
         }
         return 0;
     }

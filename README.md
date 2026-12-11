@@ -56,7 +56,7 @@ Sneak + right-click a voxel space with the Voxelizer to open its **Function Core
 - **Ender chest:** opens your ender chest inventory.
 - **Stations:** crafting table (`#voxelizer:functions/crafting` for modded ones), stonecutter, smithing table, loom, grindstone, cartography table, anvil (a voxel anvil never gets damaged).
 - The core block is a real item: take it out to get it back. Changing storage to a non-storage function, or removing the space, drops the stored items instead of deleting them.
-- Furnaces come next.
+- **Furnaces:** furnace, smoker, blast furnace. They keep cooking while you're away, take fuel and input from hoppers like the vanilla blocks (input on top, fuel on the sides, output below), and drop the experience as orbs at the space when each item is done. Swapping between furnace kinds keeps the contents.
 
 ## Tests
 

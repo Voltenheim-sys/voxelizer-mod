@@ -44,7 +44,7 @@ public final class VoxelizerMod {
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         // Hoppers, pipes and Create funnels see a storage-function space as a 27-slot inventory.
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.VOXEL_SPACE.get(),
-                (space, side) -> space.itemHandler());
+                (space, side) -> space.itemHandler(side));
     }
 
     public static ResourceLocation id(String path) {

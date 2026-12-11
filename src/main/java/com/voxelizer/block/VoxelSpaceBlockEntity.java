@@ -11,7 +11,12 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import com.voxelizer.function.FurnaceLogic;
 import com.voxelizer.function.VoxelFunction;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -69,6 +74,12 @@ public class VoxelSpaceBlockEntity extends BlockEntity {
         }
     };
     private final InvWrapper storageHandler = new InvWrapper(items);
+    private final FurnaceLogic furnace = new FurnaceLogic(this::setChanged);
+    private final IItemHandler[] furnaceHandlers = new IItemHandler[6];
+
+    {
+        furnace.setStillValid(p -> function.cookingType() != null && Container.stillValidBlockEntity(this, p));
+    }
     @Nullable
     private VoxelShape cachedShape;
     /** Client only: snapshot for the chunk mesher. */
@@ -119,10 +130,28 @@ public class VoxelSpaceBlockEntity extends BlockEntity {
         return items;
     }
 
-    /** Item access for hoppers, pipes and Create funnels; only while the space is storage. */
+    public FurnaceLogic furnace() {
+        return furnace;
+    }
+
+    /** Item access for hoppers, pipes and Create funnels, for storage and furnace functions. */
     @Nullable
-    public IItemHandler itemHandler() {
-        return function == VoxelFunction.STORAGE ? storageHandler : null;
+    public IItemHandler itemHandler(@Nullable Direction side) {
+        if (function == VoxelFunction.STORAGE) return storageHandler;
+        if (function.cookingType() != null) {
+            Direction d = side == null ? Direction.UP : side;
+            IItemHandler h = furnaceHandlers[d.ordinal()];
+            if (h == null) furnaceHandlers[d.ordinal()] = h = new SidedInvWrapper(furnace.container(), d);
+            return h;
+        }
+        return null;
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, VoxelSpaceBlockEntity be) {
+        var type = be.function.cookingType();
+        if (type != null && level instanceof ServerLevel serverLevel) {
+            be.furnace.tick(serverLevel, pos, type);
+        }
     }
 
     /** The name shown on the function's screen: the core block's name. */
@@ -135,9 +164,14 @@ public class VoxelSpaceBlockEntity extends BlockEntity {
         if (loading) return;
         VoxelFunction next = VoxelFunction.of(core.getItem(0));
         if (next != function) {
-            if (function.hasOwnInventory() && !next.hasOwnInventory() && level != null && !level.isClientSide) {
-                // Conservation for items too: the old storage spills out rather than vanishing.
-                Containers.dropContents(level, worldPosition, items);
+            if (function.inventoryGroup() != next.inventoryGroup() && level != null && !level.isClientSide) {
+                // Conservation for items too: the old inventory spills out rather than vanishing.
+                if (function.inventoryGroup() == VoxelFunction.InventoryGroup.STORAGE) {
+                    Containers.dropContents(level, worldPosition, items);
+                } else if (function.inventoryGroup() == VoxelFunction.InventoryGroup.FURNACE) {
+                    Containers.dropContents(level, worldPosition, furnace.container());
+                    furnace.reset();
+                }
             }
             function = next;
             if (level != null) {
@@ -152,6 +186,7 @@ public class VoxelSpaceBlockEntity extends BlockEntity {
     public void dropFunctionContents() {
         if (level == null || level.isClientSide) return;
         Containers.dropContents(level, worldPosition, items);
+        Containers.dropContents(level, worldPosition, furnace.container());
         Containers.dropContents(level, worldPosition, core);
     }
 
@@ -229,10 +264,15 @@ public class VoxelSpaceBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put(KEY_VOXELS, storage.save());
-        if (!core.isEmpty() || !items.isEmpty()) {
+        if (!core.isEmpty() || !items.isEmpty() || !furnace.isEmpty()) {
             CompoundTag f = new CompoundTag();
             if (!core.getItem(0).isEmpty()) f.put("core", core.getItem(0).save(registries));
             ContainerHelper.saveAllItems(f, items.getItems(), registries);
+            if (!furnace.isEmpty()) {
+                CompoundTag ft = new CompoundTag();
+                furnace.save(ft, registries);
+                f.put("furnace", ft);
+            }
             tag.put(KEY_FUNCTIONS, f);
         }
     }
@@ -247,6 +287,7 @@ public class VoxelSpaceBlockEntity extends BlockEntity {
             core.setItem(0, f.contains("core", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, f.getCompound("core")) : ItemStack.EMPTY);
             items.clearContent();
             ContainerHelper.loadAllItems(f, items.getItems(), registries);
+            furnace.load(f.getCompound("furnace"), registries);
         } finally {
             loading = false;
         }

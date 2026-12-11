@@ -9,7 +9,13 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
+import com.voxelizer.block.VoxelSpaceBlockEntity;
 import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.BlastFurnaceMenu;
+import net.minecraft.world.inventory.FurnaceMenu;
+import net.minecraft.world.inventory.SmokerMenu;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.inventory.CartographyTableMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -42,7 +48,11 @@ public enum VoxelFunction {
     LOOM,
     GRINDSTONE,
     CARTOGRAPHY,
-    ANVIL;
+    ANVIL,
+    /** Cooks like the block it came from, and keeps cooking while nobody is looking. */
+    FURNACE,
+    SMOKER,
+    BLAST_FURNACE;
 
     /** Modded blocks can join with these block tags. */
     public static final TagKey<Block> STORAGE_TAG = TagKey.create(Registries.BLOCK, VoxelizerMod.id("functions/storage"));
@@ -61,7 +71,10 @@ public enum VoxelFunction {
             Map.entry(Blocks.CARTOGRAPHY_TABLE, CARTOGRAPHY),
             Map.entry(Blocks.ANVIL, ANVIL),
             Map.entry(Blocks.CHIPPED_ANVIL, ANVIL),
-            Map.entry(Blocks.DAMAGED_ANVIL, ANVIL));
+            Map.entry(Blocks.DAMAGED_ANVIL, ANVIL),
+            Map.entry(Blocks.FURNACE, FURNACE),
+            Map.entry(Blocks.SMOKER, SMOKER),
+            Map.entry(Blocks.BLAST_FURNACE, BLAST_FURNACE));
 
     public static VoxelFunction of(ItemStack stack) {
         if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem blockItem)) return NONE;
@@ -77,10 +90,11 @@ public enum VoxelFunction {
     /**
      * Opens this function's screen for the player.
      *
-     * @param storage the space's own 27-slot inventory (used by {@link #STORAGE})
-     * @param title   shown at the top of the screen (the core block's name)
+     * @param space the voxel space whose function is used
      */
-    public boolean open(Player player, Level level, BlockPos pos, Container storage, Component title) {
+    public boolean open(Player player, Level level, BlockPos pos, VoxelSpaceBlockEntity space) {
+        Container storage = space.storageContainer();
+        Component title = space.functionTitle();
         ContainerLevelAccess access = ContainerLevelAccess.create(level, pos);
         SimpleMenuProvider provider = switch (this) {
             case NONE -> null;
@@ -111,14 +125,40 @@ public enum VoxelFunction {
             case ANVIL -> new SimpleMenuProvider((id, inv, p) -> new AnvilMenu(id, inv, access) {
                 @Override public boolean stillValid(Player pl) { return FunctionAccess.stillValid(access, pl); }
             }, title);
+            case FURNACE -> new SimpleMenuProvider((id, inv, p) ->
+                    new FurnaceMenu(id, inv, space.furnace().container(), space.furnace().data), title);
+            case SMOKER -> new SimpleMenuProvider((id, inv, p) ->
+                    new SmokerMenu(id, inv, space.furnace().container(), space.furnace().data), title);
+            case BLAST_FURNACE -> new SimpleMenuProvider((id, inv, p) ->
+                    new BlastFurnaceMenu(id, inv, space.furnace().container(), space.furnace().data), title);
         };
         if (provider == null) return false;
         player.openMenu(provider);
         return true;
     }
 
-    public boolean hasOwnInventory() {
-        return this == STORAGE;
+    /**
+     * Which of the space's inventories this function uses: functions in the same group share it
+     * (chest to barrel, furnace to smoker keep their contents); switching group drops it.
+     */
+    public InventoryGroup inventoryGroup() {
+        return switch (this) {
+            case STORAGE -> InventoryGroup.STORAGE;
+            case FURNACE, SMOKER, BLAST_FURNACE -> InventoryGroup.FURNACE;
+            default -> InventoryGroup.NONE;
+        };
+    }
+
+    public enum InventoryGroup { NONE, STORAGE, FURNACE }
+
+    @Nullable
+    public RecipeType<? extends AbstractCookingRecipe> cookingType() {
+        return switch (this) {
+            case FURNACE -> RecipeType.SMELTING;
+            case SMOKER -> RecipeType.SMOKING;
+            case BLAST_FURNACE -> RecipeType.BLASTING;
+            default -> null;
+        };
     }
 
     @Nullable
