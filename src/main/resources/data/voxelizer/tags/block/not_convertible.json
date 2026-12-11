@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:barrier",
+    "minecraft:structure_void",
+    "minecraft:light",
+    "minecraft:budding_amethyst",
+    "minecraft:reinforced_deepslate"
+  ]
+}

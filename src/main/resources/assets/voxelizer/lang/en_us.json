@@ -1,0 +1,13 @@
+{
+  "item.voxelizer.voxelizer": "Voxelizer",
+  "item.voxelizer.voxel": "Voxel",
+  "item.voxelizer.voxel.material": "%s Voxel",
+  "block.voxelizer.voxel_space": "Voxel Space",
+  "tooltip.voxelizer.voxel.no_material": "No material",
+  "message.voxelizer.cannot_convert.already": "That can't be voxelized",
+  "message.voxelizer.cannot_convert.block_entity": "Blocks with inventories or machines can't be voxelized",
+  "message.voxelizer.cannot_convert.unbreakable": "Unbreakable blocks can't be voxelized",
+  "message.voxelizer.cannot_convert.blocked": "This block can't be voxelized",
+  "message.voxelizer.cannot_convert.fluid": "Waterlogged blocks can't be voxelized",
+  "message.voxelizer.cannot_convert.not_full": "Only full cube blocks can be voxelized"
+}

@@ -1,0 +1,39 @@
+package com.voxelizer;
+
+import com.mojang.logging.LogUtils;
+import com.voxelizer.registry.ModBlockEntities;
+import com.voxelizer.registry.ModBlocks;
+import com.voxelizer.registry.ModDataComponents;
+import com.voxelizer.registry.ModItems;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import org.slf4j.Logger;
+
+@Mod(VoxelizerMod.MODID)
+public final class VoxelizerMod {
+    public static final String MODID = "voxelizer";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public VoxelizerMod(IEventBus modBus, ModContainer container) {
+        ModDataComponents.COMPONENTS.register(modBus);
+        ModBlocks.BLOCKS.register(modBus);
+        ModItems.ITEMS.register(modBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modBus);
+        modBus.addListener(VoxelizerMod::addCreative);
+    }
+
+    private static void addCreative(BuildCreativeModeTabContentsEvent event) {
+        // Voxels are deliberately not in the creative menu: they only come from carving.
+        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            event.accept(ModItems.VOXELIZER.get());
+        }
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    }
+}
