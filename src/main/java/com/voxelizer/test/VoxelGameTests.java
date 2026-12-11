@@ -271,4 +271,31 @@ public final class VoxelGameTests {
         h.assertTrue(less.entries().size() == 1 && less.total() == 100, "used-up material leaves the bag");
         h.succeed();
     }
+
+    @GameTest(template = EMPTY)
+    public static void toolShapesCoverTheRightVoxels(GameTestHelper h) {
+        var top = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(0.53, 1.0, 0.53), Direction.UP, BlockPos.ZERO, false);
+        var side = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(0.53, 0.53, 0.0), Direction.NORTH, BlockPos.ZERO, false);
+        h.assertTrue(VoxelRegion.target(top, com.voxelizer.block.ToolShape.CUBE, 4, false, Direction.NORTH).volume() == 64, "4-cube is 64 voxels");
+        h.assertTrue(VoxelRegion.target(top, com.voxelizer.block.ToolShape.PLANE, 2, false, Direction.NORTH).volume() == 512, "2-thick top layer is 512");
+        VoxelRegion line = VoxelRegion.target(top, com.voxelizer.block.ToolShape.LINE, 1, false, Direction.NORTH);
+        h.assertTrue(line.volume() == 16 && line.z0() == 0 && line.z1() == 16, "line on top runs the way you face: " + line);
+        VoxelRegion sideLine = VoxelRegion.target(side, com.voxelizer.block.ToolShape.LINE, 1, false, Direction.SOUTH);
+        h.assertTrue(sideLine.volume() == 16 && sideLine.x0() == 0 && sideLine.x1() == 16, "line on a side runs across it: " + sideLine);
+        int ball = VoxelRegion.target(top, com.voxelizer.block.ToolShape.SPHERE, 2, false, Direction.NORTH).volume();
+        h.assertTrue(ball == 14, "radius-1.5 ball cut at the top face is 14 voxels, got " + ball);
+        h.assertTrue(VoxelRegion.target(top, com.voxelizer.block.ToolShape.SPHERE, 1, false, Direction.NORTH).volume() == 1, "size-1 ball is one voxel");
+
+        // Carving a plane really empties the layer and conserves voxels.
+        ServerLevel level = h.getLevel();
+        h.setBlock(MID, Blocks.STONE);
+        BlockPos abs = h.absolutePos(MID);
+        VoxelOps.convert(level, abs, null);
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(abs).add(0.53, 1.0, 0.53), Direction.UP, abs, false);
+        var out = VoxelOps.carve(level, VoxelRegion.target(hit, com.voxelizer.block.ToolShape.PLANE, 1, false, Direction.NORTH));
+        VoxelSpaceBlockEntity be = (VoxelSpaceBlockEntity) level.getBlockEntity(abs);
+        h.assertTrue(out.getInt(Blocks.STONE.defaultBlockState()) == 256, "a 1-thick plane gives 256 voxels");
+        h.assertTrue(be.storage().filledCount() == VoxelOps.FULL - 256 && !be.storage().isFilled(3, 15, 11), "top layer gone");
+        h.succeed();
+    }
 }

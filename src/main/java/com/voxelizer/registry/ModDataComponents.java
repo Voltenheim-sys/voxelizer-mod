@@ -28,6 +28,12 @@ public final class ModDataComponents {
                     .persistent(com.mojang.serialization.Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** Chisel cut shape, a {@link com.voxelizer.block.ToolShape} ordinal. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TOOL_SHAPE =
+            COMPONENTS.registerComponentType("tool_shape", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** Voxel bag contents. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.voxelizer.item.BagContents>> BAG_CONTENTS =
             COMPONENTS.registerComponentType("bag_contents", builder -> builder

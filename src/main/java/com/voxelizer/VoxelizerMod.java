@@ -56,6 +56,8 @@ public final class VoxelizerMod {
         registrar.playToServer(CarvePayload.TYPE, CarvePayload.STREAM_CODEC, CarvePayload::handle);
         registrar.playToServer(com.voxelizer.network.BagActionPayload.TYPE, com.voxelizer.network.BagActionPayload.STREAM_CODEC,
                 com.voxelizer.network.BagActionPayload::handle);
+        registrar.playToServer(com.voxelizer.network.ToolModePayload.TYPE, com.voxelizer.network.ToolModePayload.STREAM_CODEC,
+                com.voxelizer.network.ToolModePayload::handle);
     }
 
     public static ResourceLocation id(String path) {

@@ -55,10 +55,9 @@ public class VoxelBagItem extends Item {
         Player player = context.getPlayer();
         if (entry == null) return InteractionResult.FAIL;
         Level level = context.getLevel();
-        int size = player == null ? 1 : VoxelItem.placeSize(player);
         BlockHitResult hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(),
                 context.getClickedPos(), context.isInside());
-        VoxelRegion region = VoxelRegion.target(hit, size, true);
+        VoxelRegion region = ToolMode.region(player, context.getItemInHand(), hit, true);
         if (player != null && !player.mayUseItemAt(region.pos(), context.getClickedFace(), bag)) return InteractionResult.FAIL;
         if (level.isClientSide) return InteractionResult.SUCCESS;
 

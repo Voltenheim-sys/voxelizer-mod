@@ -43,6 +43,7 @@ To try it in the modpack, copy the jar into the instance's `mods` folder. Make a
 - Claim mods (Open Parties and Claims, etc.) are respected: carving fires the block-break event, placing fires the block-place event.
 - A voxel space still can't be mined whole in survival; only the chisel removes voxels. Creative players can break it.
 - **Voxel Bag** (craft: leather U-shape with string top-middle). While it is anywhere in your inventory, every voxel you carve goes into it instead of loose items. Right-click a block with it to place the selected material, sneak + right-click the air to pick the next material, right-click the air to take out a stack of 64. Click voxel items onto it in the inventory to put them in.
+- **Tool menu** (hold R, rebindable under Controls > Voxelizer) while holding the chisel, a voxel or the bag. The outer ring picks the shape, the inner ring the size; point and release R (or click). Shapes: Cube (size = width), Line (right across the block, size = thickness; on a top or bottom face it runs the way you are facing), Plane (the whole layer along the clicked face, size = thickness), Sphere (a ball around the clicked voxel, radius about the size). The chisel keeps its own setting; voxels and the bag share the placement setting. The outline shows the exact shape.
 
 ## Sable and other contraption mods (step 4)
 

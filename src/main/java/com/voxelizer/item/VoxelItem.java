@@ -54,10 +54,9 @@ public class VoxelItem extends Item {
         Player player = context.getPlayer();
         if (material == null || material.isAir()) return InteractionResult.FAIL;
         Level level = context.getLevel();
-        int size = player == null ? 1 : placeSize(player);
         BlockHitResult hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(),
                 context.getClickedPos(), context.isInside());
-        VoxelRegion region = VoxelRegion.target(hit, size, true);
+        VoxelRegion region = ToolMode.region(player, context.getItemInHand(), hit, true);
         if (player != null && !player.mayUseItemAt(region.pos(), context.getClickedFace(), stack)) {
             return InteractionResult.FAIL;
         }

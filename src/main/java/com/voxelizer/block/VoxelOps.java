@@ -68,22 +68,18 @@ public final class VoxelOps {
         Object2IntLinkedOpenHashMap<BlockState> removed = new Object2IntLinkedOpenHashMap<>();
         if (!(level.getBlockEntity(region.pos()) instanceof VoxelSpaceBlockEntity be)) return removed;
         BlockState sample = null;
-        for (int y = region.y0(); y < region.y0() + region.size(); y++)
-            for (int z = region.z0(); z < region.z0() + region.size(); z++)
-                for (int x = region.x0(); x < region.x0() + region.size(); x++) {
-                    BlockState m = be.storage().get(x, y, z);
-                    if (!m.isAir()) {
-                        removed.addTo(m, 1);
-                        sample = m;
-                    }
-                }
-        if (removed.isEmpty()) return removed;
-        be.edit(storage -> {
-            for (int y = region.y0(); y < region.y0() + region.size(); y++)
-                for (int z = region.z0(); z < region.z0() + region.size(); z++)
-                    for (int x = region.x0(); x < region.x0() + region.size(); x++)
-                        storage.set(x, y, z, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        BlockState[] last = {null};
+        region.forEach((x, y, z) -> {
+            BlockState m = be.storage().get(x, y, z);
+            if (!m.isAir()) {
+                removed.addTo(m, 1);
+                last[0] = m;
+            }
         });
+        sample = last[0];
+        if (removed.isEmpty()) return removed;
+        BlockState air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        be.edit(storage -> region.forEach((x, y, z) -> storage.set(x, y, z, air)));
         // Break particles and sound of the material that was cut.
         level.levelEvent(2001, region.pos(), Block.getId(sample));
         return removed;
@@ -145,17 +141,12 @@ public final class VoxelOps {
         if (!(level.getBlockEntity(pos) instanceof VoxelSpaceBlockEntity be)) return 0;
 
         int[] placed = {0};
-        be.edit(storage -> {
-            for (int y = region.y0(); y < region.y0() + region.size(); y++)
-                for (int z = region.z0(); z < region.z0() + region.size(); z++)
-                    for (int x = region.x0(); x < region.x0() + region.size(); x++) {
-                        if (placed[0] >= max) return;
-                        if (!storage.isFilled(x, y, z)) {
-                            storage.set(x, y, z, material);
-                            placed[0]++;
-                        }
-                    }
-        });
+        be.edit(storage -> region.forEach((x, y, z) -> {
+            if (placed[0] < max && !storage.isFilled(x, y, z)) {
+                storage.set(x, y, z, material);
+                placed[0]++;
+            }
+        }));
         if (!isSpace && placed[0] > 0) {
             BlockState now = level.getBlockState(pos);
             level.blockUpdated(pos, now.getBlock());

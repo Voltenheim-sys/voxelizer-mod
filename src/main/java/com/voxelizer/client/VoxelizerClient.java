@@ -26,6 +26,8 @@ public final class VoxelizerClient {
         modBus.addListener(VoxelizerClient::onBlockColors);
         modBus.addListener(VoxelizerClient::onItemColors);
         modBus.addListener(VoxelizerClient::onMenuScreens);
+        modBus.addListener(ToolMenuKey::register);
+        NeoForge.EVENT_BUS.addListener(ToolMenuKey::onTick);
         NeoForge.EVENT_BUS.addListener(VoxelHighlight::onHighlight);
         NeoForge.EVENT_BUS.addListener(ChiselInput::onInteraction);
     }

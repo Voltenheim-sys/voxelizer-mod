@@ -57,7 +57,7 @@ public class ChiselItem extends Item {
         if (level.isClientSide) return false;
         BlockPos pos = hit.getBlockPos();
         if (!(level.getBlockState(pos).getBlock() instanceof VoxelSpaceBlock)) return false;
-        VoxelRegion region = VoxelRegion.target(hit, size(stack), false);
+        VoxelRegion region = ToolMode.region(player, stack, hit, false);
         if (!region.pos().equals(pos)) return false;
         if (player != null && !player.mayUseItemAt(pos, hit.getDirection(), stack)) return false;
         if (!VoxelOps.mayCarve(level, pos, player)) return false;
@@ -93,7 +93,8 @@ public class ChiselItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.voxelizer.size", size(stack)).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.voxelizer.shape",
+                Component.translatable(ToolMode.shape(null, stack).key()), size(stack)).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.voxelizer.chisel.help").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

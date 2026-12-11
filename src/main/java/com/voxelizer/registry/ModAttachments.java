@@ -18,5 +18,9 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Integer>> PLACE_SIZE =
             ATTACHMENTS.register("place_size", () -> AttachmentType.builder(() -> 1).build());
 
+    /** Voxel placement shape per player, a {@link com.voxelizer.block.ToolShape} ordinal. Same rules as PLACE_SIZE. */
+    public static final Supplier<AttachmentType<Integer>> PLACE_SHAPE =
+            ATTACHMENTS.register("place_shape", () -> AttachmentType.builder(() -> 0).build());
+
     private ModAttachments() {}
 }
