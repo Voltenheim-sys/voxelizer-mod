@@ -23,5 +23,9 @@
   "message.voxelizer.bag_selected": "%s selected (%s)",
   "tooltip.voxelizer.bag.empty": "Empty",
   "tooltip.voxelizer.bag.more": "...and %s more",
-  "tooltip.voxelizer.bag.help": "Carved voxels go in here. Right-click a block to place, sneak + right-click air to pick a material, right-click air to take out a stack."
+  "tooltip.voxelizer.bag.help": "Carved voxels go in here. Right-click the air to open it and pick what you build with. Right-click a block to place. Sneak + right-click the air for the next material.",
+  "gui.voxelizer.voxel_bag": "Voxel Bag",
+  "gui.voxelizer.voxel_bag.hint": "%s voxels",
+  "gui.voxelizer.voxel_bag.count": "%s in the bag",
+  "gui.voxelizer.voxel_bag.controls": "Left-click: build with. Right-click: take 64."
 }

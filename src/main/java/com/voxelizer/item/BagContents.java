@@ -36,8 +36,58 @@ public record BagContents(List<Entry> entries, int selected) {
             BagContents::new);
 
     public BagContents {
-        entries = List.copyOf(entries);
-        selected = entries.isEmpty() ? 0 : Math.floorMod(selected, entries.size());
+        // Keep the bag ordered by colour, and keep the selection on the same material.
+        BlockState chosen = entries.isEmpty() ? null : entries.get(Math.floorMod(selected, entries.size())).material();
+        List<Entry> sorted = new ArrayList<>(entries);
+        sorted.sort(java.util.Comparator.comparingLong(e -> colorSortKey(e.material())));
+        entries = List.copyOf(sorted);
+        selected = chosen == null ? 0 : Math.max(0, indexOf(entries, chosen));
+    }
+
+    private static int indexOf(List<Entry> list, BlockState material) {
+        for (int i = 0; i < list.size(); i++) if (list.get(i).material() == material) return i;
+        return -1;
+    }
+
+    /** Where a material sorts by colour. Swappable so later colour voxels can supply their exact RGB. */
+    public static java.util.function.ToIntFunction<BlockState> colorOf = BagContents::mapColor;
+
+    private static int mapColor(BlockState state) {
+        try {
+            return state.getMapColor(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO).col;
+        } catch (RuntimeException e) {
+            return 0x808080;
+        }
+    }
+
+    /**
+     * Greys first (dark to light), then colours by hue, each hue dark to light. Ties are broken by
+     * block state id so the order is stable.
+     */
+    static long colorSortKey(BlockState state) {
+        int rgb = colorOf.applyAsInt(state);
+        int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+        int max = Math.max(r, Math.max(g, b)), min = Math.min(r, Math.min(g, b));
+        float sat = max == 0 ? 0 : (max - min) / (float) max;
+        float hue = 0;
+        if (max != min) {
+            float d = max - min;
+            if (max == r) hue = ((g - b) / d + 6) % 6;
+            else if (max == g) hue = (b - r) / d + 2;
+            else hue = (r - g) / d + 4;
+            hue /= 6;
+        }
+        long group = sat < 0.15f ? 0 : 1 + Math.min(23, (long) (hue * 24)); // greys, then 24 hue bands
+        long light = max;
+        return (group << 40) | (light << 24) | (Block.getId(state) & 0xFFFFFFL);
+    }
+
+    public int indexOf(BlockState material) {
+        return indexOf(entries, material);
+    }
+
+    public BagContents select(int index) {
+        return new BagContents(entries, index);
     }
 
     @Nullable
@@ -68,7 +118,7 @@ public record BagContents(List<Entry> entries, int selected) {
             }
         }
         list.add(new Entry(material, amount));
-        return new BagContents(list, entries.isEmpty() ? list.size() - 1 : selected);
+        return new BagContents(list, selected);
     }
 
     /** Removes up to {@code amount} of a material; materials that run out leave the bag. */

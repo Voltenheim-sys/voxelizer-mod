@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Holds any number of voxels of any materials. Carved voxels go into the first bag in your
  * inventory. Right-click a block to place the selected material, sneak + right-click the air to
- * select the next material, right-click the air to take out a stack. Click voxel items onto the
+ * select the next material, right-click the air to open the bag and pick a material or take a stack out. Click voxel items onto the
  * bag in your inventory to put them in.
  */
 public class VoxelBagItem extends Item {
@@ -74,21 +74,19 @@ public class VoxelBagItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack bag = player.getItemInHand(hand);
         BagContents contents = contents(bag);
-        if (contents.entries().isEmpty()) return InteractionResultHolder.pass(bag);
         if (player.isShiftKeyDown()) {
+            if (contents.entries().isEmpty()) return InteractionResultHolder.pass(bag);
             BagContents next = contents.cycle(1);
             bag.set(ModDataComponents.BAG_CONTENTS.get(), next);
             if (!level.isClientSide && next.selectedEntry() != null) {
                 player.displayClientMessage(Component.translatable("message.voxelizer.bag_selected",
-                        next.selectedEntry().material().getBlock().getName(), next.selectedEntry().count()), true);
+                        VoxelItem.of(next.selectedEntry().material(), 1).getHoverName(), next.selectedEntry().count()), true);
             }
             return InteractionResultHolder.sidedSuccess(bag, level.isClientSide);
         }
-        if (!level.isClientSide) {
-            BagContents.Entry e = contents.selectedEntry();
-            int n = Math.min(64, e.count());
-            bag.set(ModDataComponents.BAG_CONTENTS.get(), contents.remove(e.material(), n));
-            player.getInventory().placeItemBackInInventory(VoxelItem.of(e.material(), n));
+        // Plain right-click in the air opens the bag screen (client only; the server does nothing).
+        if (level.isClientSide) {
+            com.voxelizer.client.BagScreen.open(hand);
         }
         return InteractionResultHolder.sidedSuccess(bag, level.isClientSide);
     }
@@ -115,7 +113,7 @@ public class VoxelBagItem extends Item {
             for (int i = 0; i < contents.entries().size() && shown < 8; i++, shown++) {
                 BagContents.Entry e = contents.entries().get(i);
                 Component line = Component.literal((i == contents.selected() ? "> " : "  ") + e.count() + " ")
-                        .append(e.material().getBlock().getName());
+                        .append(VoxelItem.of(e.material(), 1).getHoverName());
                 tooltip.add(line.copy().withStyle(i == contents.selected() ? ChatFormatting.WHITE : ChatFormatting.GRAY));
             }
             if (contents.entries().size() > 8) {

@@ -52,7 +52,10 @@ public final class VoxelizerMod {
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(CarvePayload.TYPE, CarvePayload.STREAM_CODEC, CarvePayload::handle);
+        var registrar = event.registrar("1");
+        registrar.playToServer(CarvePayload.TYPE, CarvePayload.STREAM_CODEC, CarvePayload::handle);
+        registrar.playToServer(com.voxelizer.network.BagActionPayload.TYPE, com.voxelizer.network.BagActionPayload.STREAM_CODEC,
+                com.voxelizer.network.BagActionPayload::handle);
     }
 
     public static ResourceLocation id(String path) {

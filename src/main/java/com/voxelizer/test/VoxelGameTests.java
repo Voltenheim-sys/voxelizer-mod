@@ -261,6 +261,12 @@ public final class VoxelGameTests {
         h.assertTrue(contents.total() == 108, "bag holds all 108 voxels, got " + contents.total());
         h.assertTrue(player.getInventory().countItem(com.voxelizer.registry.ModItems.VOXEL.get()) == 0, "no loose voxel items");
 
+        // Sorted by colour: grey stone comes before brown planks whatever order they arrived in.
+        h.assertTrue(contents.entries().get(0).material() == Blocks.STONE.defaultBlockState(), "greys sort first, got " + contents);
+        var picked = contents.select(contents.indexOf(Blocks.OAK_PLANKS.defaultBlockState()))
+                .add(Blocks.COBBLESTONE.defaultBlockState(), 5);
+        h.assertTrue(picked.selectedEntry().material() == Blocks.OAK_PLANKS.defaultBlockState(), "selection follows its material when entries move");
+
         var less = contents.remove(Blocks.OAK_PLANKS.defaultBlockState(), 8);
         h.assertTrue(less.entries().size() == 1 && less.total() == 100, "used-up material leaves the bag");
         h.succeed();
