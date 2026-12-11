@@ -28,7 +28,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(VoxelizerMod.MODID)
 @PrefixGameTestTemplate(false)
 public final class VoxelGameTests {
-    private static final String EMPTY = "voxelizer:empty";
+    // @GameTestHolder already prefixes the "voxelizer:" namespace.
+    private static final String EMPTY = "empty";
     private static final BlockPos MID = new BlockPos(1, 1, 1);
 
     private VoxelGameTests() {}
