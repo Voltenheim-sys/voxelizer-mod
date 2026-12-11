@@ -2,6 +2,7 @@ package com.voxelizer.registry;
 
 import com.voxelizer.VoxelizerMod;
 import com.voxelizer.item.ChiselItem;
+import com.voxelizer.item.VoxelBagItem;
 import com.voxelizer.item.VoxelItem;
 import com.voxelizer.item.VoxelizerItem;
 import net.minecraft.world.item.Item;
@@ -21,6 +22,9 @@ public final class ModItems {
 
     public static final DeferredItem<ChiselItem> CHISEL = ITEMS.registerItem("chisel",
             ChiselItem::new, new Item.Properties().durability(512));
+
+    public static final DeferredItem<VoxelBagItem> VOXEL_BAG = ITEMS.registerItem("voxel_bag",
+            VoxelBagItem::new, new Item.Properties().stacksTo(1));
 
     private ModItems() {}
 }

@@ -244,4 +244,25 @@ public final class VoxelGameTests {
         h.assertTrue(be.itemHandler(Direction.DOWN) != null, "furnace exposes sided item access");
         h.succeed();
     }
+
+    @GameTest(template = EMPTY)
+    public static void carvedVoxelsGoIntoTheBag(GameTestHelper h) {
+        var bagStack = new net.minecraft.world.item.ItemStack(com.voxelizer.registry.ModItems.VOXEL_BAG.get());
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.getInventory().setItem(5, bagStack);
+
+        var carved = new it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap<BlockState>();
+        carved.put(Blocks.STONE.defaultBlockState(), 100);
+        carved.put(Blocks.OAK_PLANKS.defaultBlockState(), 8);
+        VoxelOps.giveVoxels(h.getLevel(), h.absolutePos(MID), player, carved);
+
+        var contents = com.voxelizer.item.VoxelBagItem.contents(player.getInventory().getItem(5));
+        h.assertTrue(contents.count(Blocks.STONE.defaultBlockState()) == 100, "bag holds 100 stone, got " + contents);
+        h.assertTrue(contents.total() == 108, "bag holds all 108 voxels, got " + contents.total());
+        h.assertTrue(player.getInventory().countItem(com.voxelizer.registry.ModItems.VOXEL.get()) == 0, "no loose voxel items");
+
+        var less = contents.remove(Blocks.OAK_PLANKS.defaultBlockState(), 8);
+        h.assertTrue(less.entries().size() == 1 && less.total() == 100, "used-up material leaves the bag");
+        h.succeed();
+    }
 }

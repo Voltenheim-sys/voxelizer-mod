@@ -1,6 +1,6 @@
 # Voxelizer (NeoForge 1.21.1)
 
-Chisels & Bits style sculpting at 1/16 scale. Done so far: step 1 (storage, items, the voxel_space block), step 2 (rendering and collision) and step 3 (chisel, placing voxels). Sable compat comes next.
+Chisels & Bits style sculpting at 1/16 scale. Steps 1-5 of the spec are done, plus the voxel bag from the first playtest.
 
 ## Build on the laptop (Windows)
 
@@ -42,6 +42,7 @@ To try it in the modpack, copy the jar into the instance's `mods` folder. Make a
 - The outline shows the exact voxel cube a click will cut or fill.
 - Claim mods (Open Parties and Claims, etc.) are respected: carving fires the block-break event, placing fires the block-place event.
 - A voxel space still can't be mined whole in survival; only the chisel removes voxels. Creative players can break it.
+- **Voxel Bag** (craft: leather U-shape with string top-middle). While it is anywhere in your inventory, every voxel you carve goes into it instead of loose items. Right-click a block with it to place the selected material, sneak + right-click the air to pick the next material, right-click the air to take out a stack of 64. Click voxel items onto it in the inventory to put them in.
 
 ## Sable and other contraption mods (step 4)
 

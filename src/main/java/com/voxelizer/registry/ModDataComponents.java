@@ -28,5 +28,12 @@ public final class ModDataComponents {
                     .persistent(com.mojang.serialization.Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** Voxel bag contents. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.voxelizer.item.BagContents>> BAG_CONTENTS =
+            COMPONENTS.registerComponentType("bag_contents", builder -> builder
+                    .persistent(com.voxelizer.item.BagContents.CODEC)
+                    .networkSynchronized(com.voxelizer.item.BagContents.STREAM_CODEC)
+                    .cacheEncoding());
+
     private ModDataComponents() {}
 }

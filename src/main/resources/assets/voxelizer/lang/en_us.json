@@ -18,5 +18,10 @@
   "message.voxelizer.place_size": "Placement size: %s",
   "gui.voxelizer.function_core": "Function Core",
   "gui.voxelizer.function_core.hint": "< block",
-  "tooltip.voxelizer.voxelizer.help": "Right-click a block to voxelize it. Sneak + right-click a voxel space to set its function."
+  "tooltip.voxelizer.voxelizer.help": "Right-click a block to voxelize it. Sneak + right-click a voxel space to set its function.",
+  "item.voxelizer.voxel_bag": "Voxel Bag",
+  "message.voxelizer.bag_selected": "%s selected (%s)",
+  "tooltip.voxelizer.bag.empty": "Empty",
+  "tooltip.voxelizer.bag.more": "...and %s more",
+  "tooltip.voxelizer.bag.help": "Carved voxels go in here. Right-click a block to place, sneak + right-click air to pick a material, right-click air to take out a stack."
 }

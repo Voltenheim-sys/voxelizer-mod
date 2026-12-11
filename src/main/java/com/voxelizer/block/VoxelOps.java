@@ -91,6 +91,16 @@ public final class VoxelOps {
 
     /** Hands carved voxels to the player (or drops them if there is no player or no room). */
     public static void giveVoxels(Level level, BlockPos pos, @Nullable Player player, Object2IntMap<BlockState> voxels) {
+        // A voxel bag anywhere in the inventory takes everything.
+        ItemStack bag = player == null ? null : com.voxelizer.item.VoxelBagItem.findBag(player);
+        if (bag != null) {
+            var contents = com.voxelizer.item.VoxelBagItem.contents(bag);
+            for (Object2IntMap.Entry<BlockState> e : voxels.object2IntEntrySet()) {
+                contents = contents.add(e.getKey(), e.getIntValue());
+            }
+            bag.set(com.voxelizer.registry.ModDataComponents.BAG_CONTENTS.get(), contents);
+            return;
+        }
         for (Object2IntMap.Entry<BlockState> e : voxels.object2IntEntrySet()) {
             int left = e.getIntValue();
             while (left > 0) {

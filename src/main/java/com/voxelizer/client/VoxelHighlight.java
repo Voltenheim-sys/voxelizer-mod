@@ -32,7 +32,9 @@ public final class VoxelHighlight {
         if (stack.getItem() instanceof ChiselItem) {
             if (!(player.level().getBlockState(hit.getBlockPos()).getBlock() instanceof VoxelSpaceBlock)) return;
             region = VoxelRegion.target(hit, ChiselItem.size(stack), false);
-        } else if (stack.getItem() instanceof VoxelItem && VoxelItem.materialOf(stack) != null) {
+        } else if (stack.getItem() instanceof VoxelItem && VoxelItem.materialOf(stack) != null
+                || stack.getItem() instanceof com.voxelizer.item.VoxelBagItem
+                && com.voxelizer.item.VoxelBagItem.contents(stack).selectedEntry() != null) {
             region = VoxelRegion.target(hit, VoxelItem.placeSize(player), true);
         } else {
             return;

@@ -41,6 +41,7 @@ public final class VoxelizerMod {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(ModItems.VOXELIZER.get());
             event.accept(ModItems.CHISEL.get());
+            event.accept(ModItems.VOXEL_BAG.get());
         }
     }
 

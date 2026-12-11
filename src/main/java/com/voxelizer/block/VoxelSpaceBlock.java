@@ -128,7 +128,7 @@ public class VoxelSpaceBlock extends BaseEntityBlock {
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         // Our own tools act on the voxels themselves, so the function screen must not get in the way.
         if (stack.getItem() instanceof ChiselItem || stack.getItem() instanceof VoxelItem
-                || stack.getItem() instanceof VoxelizerItem) {
+                || stack.getItem() instanceof VoxelizerItem || stack.getItem() instanceof com.voxelizer.item.VoxelBagItem) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
