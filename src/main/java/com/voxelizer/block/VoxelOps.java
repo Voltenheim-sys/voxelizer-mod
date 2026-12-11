@@ -18,7 +18,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
@@ -158,10 +159,17 @@ public final class VoxelOps {
         return placed[0];
     }
 
-    /** Permission check before carving, using the normal block-break event (claims, spawn protection). */
+    /**
+     * Permission check before carving or converting: adventure mode, spawn protection, and claim
+     * mods (which cancel the block-break event). The event is posted directly rather than through
+     * CommonHooks.fireBlockBreak, which pre-cancels it whenever the held item can't break blocks,
+     * and the chisel deliberately can't.
+     */
     public static boolean mayCarve(Level level, BlockPos pos, @Nullable Player player) {
         if (!(player instanceof ServerPlayer sp)) return true;
-        return !CommonHooks.fireBlockBreak(level, sp.gameMode.getGameModeForPlayer(), sp, pos, level.getBlockState(pos)).isCanceled();
+        if (sp.blockActionRestricted(level, pos, sp.gameMode.getGameModeForPlayer())) return false;
+        BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(level, pos, level.getBlockState(pos), sp);
+        return !NeoForge.EVENT_BUS.post(event).isCanceled();
     }
 
     /** Voxels in a full space, for tests and tooltips. */

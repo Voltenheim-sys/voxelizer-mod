@@ -27,6 +27,7 @@ public final class VoxelizerClient {
         modBus.addListener(VoxelizerClient::onItemColors);
         modBus.addListener(VoxelizerClient::onMenuScreens);
         NeoForge.EVENT_BUS.addListener(VoxelHighlight::onHighlight);
+        NeoForge.EVENT_BUS.addListener(ChiselInput::onInteraction);
     }
 
     private static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {

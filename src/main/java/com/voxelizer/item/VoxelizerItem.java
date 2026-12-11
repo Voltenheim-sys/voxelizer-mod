@@ -9,7 +9,6 @@ import com.voxelizer.VoxelizerMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -19,7 +18,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.CommonHooks;
 import org.jetbrains.annotations.Nullable;
 
 /** Right-click a placed block to turn it into a voxel space full of that block's material. */
@@ -65,8 +63,7 @@ public class VoxelizerItem extends Item {
             return InteractionResult.SUCCESS;
         }
         // Converting removes the original block, so let claim/protection mods veto it like a break.
-        if (player instanceof ServerPlayer serverPlayer
-                && CommonHooks.fireBlockBreak(level, serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer, pos, state).isCanceled()) {
+        if (!VoxelOps.mayCarve(level, pos, player)) {
             return InteractionResult.FAIL;
         }
 

@@ -29,6 +29,24 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.AnvilBlock;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.BlastFurnaceBlock;
+import net.minecraft.world.level.block.CartographyTableBlock;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.CraftingTableBlock;
+import net.minecraft.world.level.block.EnderChestBlock;
+import net.minecraft.world.level.block.FletchingTableBlock;
+import net.minecraft.world.level.block.FurnaceBlock;
+import net.minecraft.world.level.block.GrindstoneBlock;
+import net.minecraft.world.level.block.LoomBlock;
+import net.minecraft.world.level.block.SmithingTableBlock;
+import net.minecraft.world.level.block.SmokerBlock;
+import net.minecraft.world.level.block.StonecutterBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -81,9 +99,28 @@ public enum VoxelFunction {
         Block block = blockItem.getBlock();
         VoxelFunction f = VANILLA.get(block);
         if (f != null) return f;
-        var state = block.defaultBlockState();
-        if (state.is(STORAGE_TAG)) return STORAGE;
-        if (state.is(CRAFTING_TAG)) return CRAFTING;
+        // Many packs swap vanilla blocks for their own (Quark's chests, Visual Workbench's
+        // crafting table), so match by block family, common tags and item id as well.
+        BlockState state = block.defaultBlockState();
+        if (block instanceof EnderChestBlock || state.is(Tags.Blocks.CHESTS_ENDER)) return ENDER_STORAGE;
+        if (block instanceof ChestBlock || block instanceof BarrelBlock
+                || state.is(Tags.Blocks.CHESTS) || state.is(Tags.Blocks.BARRELS) || state.is(STORAGE_TAG)) return STORAGE;
+        if (block instanceof CraftingTableBlock && !(block instanceof SmithingTableBlock) && !(block instanceof CartographyTableBlock)
+                && !(block instanceof FletchingTableBlock)
+                || state.is(Tags.Blocks.PLAYER_WORKSTATIONS_CRAFTING_TABLES) || state.is(CRAFTING_TAG)) return CRAFTING;
+        if (block instanceof SmokerBlock) return SMOKER;
+        if (block instanceof BlastFurnaceBlock) return BLAST_FURNACE;
+        if (block instanceof FurnaceBlock || state.is(Tags.Blocks.PLAYER_WORKSTATIONS_FURNACES)) return FURNACE;
+        if (block instanceof StonecutterBlock) return STONECUTTER;
+        if (block instanceof SmithingTableBlock) return SMITHING;
+        if (block instanceof LoomBlock) return LOOM;
+        if (block instanceof GrindstoneBlock) return GRINDSTONE;
+        if (block instanceof CartographyTableBlock) return CARTOGRAPHY;
+        if (block instanceof AnvilBlock) return ANVIL;
+        // Last resort: the item id itself.
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        Block vanillaBlock = BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(id.getPath()));
+        if ("minecraft".equals(id.getNamespace()) && VANILLA.containsKey(vanillaBlock)) return VANILLA.get(vanillaBlock);
         return NONE;
     }
 

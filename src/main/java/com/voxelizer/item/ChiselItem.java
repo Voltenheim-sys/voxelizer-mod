@@ -21,9 +21,10 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Carves voxels out of a voxel space. Right-click a space to cut a cube of 1, 2, 4 or 8 voxels;
+ * Carves voxels out of a voxel space. Left- or right-click a space to cut a cube of 1, 2, 4 or 8 voxels;
  * sneak + right-click the air to change the size. The cut voxels go to your inventory.
  */
 public class ChiselItem extends Item {
@@ -42,24 +43,34 @@ public class ChiselItem extends Item {
         if (!(level.getBlockState(pos).getBlock() instanceof VoxelSpaceBlock)) {
             return InteractionResult.PASS;
         }
-        Player player = context.getPlayer();
-        ItemStack stack = context.getItemInHand();
-        BlockHitResult hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), pos, context.isInside());
-        VoxelRegion region = VoxelRegion.target(hit, size(stack), false);
-        if (!region.pos().equals(pos)) return InteractionResult.FAIL;
-        if (player != null && !player.mayUseItemAt(pos, context.getClickedFace(), stack)) return InteractionResult.FAIL;
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        if (!VoxelOps.mayCarve(level, pos, player)) return InteractionResult.FAIL;
+        BlockHitResult hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), pos, context.isInside());
+        return carve(level, context.getPlayer(), context.getItemInHand(), context.getHand(), hit)
+                ? InteractionResult.CONSUME : InteractionResult.FAIL;
+    }
+
+    /**
+     * Server side: cuts the voxel cube at the hit, gives the voxels to the player and wears the
+     * chisel. Used by right-click and by the left-click packet.
+     */
+    public static boolean carve(Level level, @Nullable Player player, ItemStack stack, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide) return false;
+        BlockPos pos = hit.getBlockPos();
+        if (!(level.getBlockState(pos).getBlock() instanceof VoxelSpaceBlock)) return false;
+        VoxelRegion region = VoxelRegion.target(hit, size(stack), false);
+        if (!region.pos().equals(pos)) return false;
+        if (player != null && !player.mayUseItemAt(pos, hit.getDirection(), stack)) return false;
+        if (!VoxelOps.mayCarve(level, pos, player)) return false;
 
         Object2IntMap<BlockState> removed = VoxelOps.carve(level, region);
-        if (removed.isEmpty()) return InteractionResult.FAIL;
+        if (removed.isEmpty()) return false;
         if (player == null || !player.getAbilities().instabuild) {
             VoxelOps.giveVoxels(level, pos, player, removed);
         }
         if (player != null) {
-            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
+            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
         }
-        return InteractionResult.CONSUME;
+        return true;
     }
 
     @Override

@@ -7,6 +7,8 @@ import com.voxelizer.registry.ModBlocks;
 import com.voxelizer.registry.ModDataComponents;
 import com.voxelizer.registry.ModItems;
 import com.voxelizer.registry.ModMenus;
+import com.voxelizer.network.CarvePayload;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.minecraft.resources.ResourceLocation;
@@ -30,6 +32,7 @@ public final class VoxelizerMod {
         ModAttachments.ATTACHMENTS.register(modBus);
         ModMenus.MENUS.register(modBus);
         modBus.addListener(VoxelizerMod::registerCapabilities);
+        modBus.addListener(VoxelizerMod::registerPayloads);
         modBus.addListener(VoxelizerMod::addCreative);
     }
 
@@ -45,6 +48,10 @@ public final class VoxelizerMod {
         // Hoppers, pipes and Create funnels see a storage-function space as a 27-slot inventory.
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.VOXEL_SPACE.get(),
                 (space, side) -> space.itemHandler(side));
+    }
+
+    private static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToServer(CarvePayload.TYPE, CarvePayload.STREAM_CODEC, CarvePayload::handle);
     }
 
     public static ResourceLocation id(String path) {
