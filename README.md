@@ -46,7 +46,7 @@ To try it in the modpack, copy the jar into the instance's `mods` folder. Make a
 ## Sable and other contraption mods (step 4)
 
 - Voxel spaces are ordinary chunk-mesh blocks, so Sable's vehicle renderer draws them with the rest of the ship, and the voxel outline uses the camera Sable hands to the highlight event, so it lands on the moving ship.
-- Sable bakes physics colliders, mass and solidity per *block state*, without block entities. The block state therefore carries a coarse 2x2x2 summary of the voxels (`octants`), and code that can't see the block entity gets that shape instead of a full cube. Voxel-exact physics on ships would need mixins into Sable internals; that's left until in-game testing shows it's needed.
+- Sable bakes physics colliders, mass and solidity per *block state*, without block entities. The block state therefore carries a coarse 2x2x2 summary of the voxels (`octants`), and code that can't see the block entity gets that shape instead of a full cube. Sable's mass and buoyancy volume are set per state too, through `data/voxelizer/physics_block_properties/voxel_space.json`, scaled by how many octants are filled. Sable's single-block ship renderer asks a model for its render layers with empty model data, so the voxel model then offers every layer and fills them from the real data it gets afterwards (glass voxels stay translucent on one-block ships). Voxel-exact physics on ships would need mixins into Sable internals; that's left until in-game testing shows it's needed.
 
 ## Tests
 

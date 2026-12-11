@@ -1,0 +1,1029 @@
+{
+ "selector": "voxelizer:voxel_space",
+ "properties": {
+  "sable:mass": 1.0,
+  "sable:volume": 1.0
+ },
+ "overrides": {
+  "octants=0": {
+   "sable:mass": 0.0625,
+   "sable:volume": 0.0625
+  },
+  "octants=1": {
+   "sable:mass": 0.125,
+   "sable:volume": 0.125
+  },
+  "octants=2": {
+   "sable:mass": 0.125,
+   "sable:volume": 0.125
+  },
+  "octants=3": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=4": {
+   "sable:mass": 0.125,
+   "sable:volume": 0.125
+  },
+  "octants=5": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=6": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=7": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=8": {
+   "sable:mass": 0.125,
+   "sable:volume": 0.125
+  },
+  "octants=9": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=10": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=11": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=12": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=13": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=14": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=15": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=16": {
+   "sable:mass": 0.125,
+   "sable:volume": 0.125
+  },
+  "octants=17": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=18": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=19": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=20": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=21": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=22": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=23": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=24": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=25": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=26": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=27": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=28": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=29": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=30": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=31": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=32": {
+   "sable:mass": 0.125,
+   "sable:volume": 0.125
+  },
+  "octants=33": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=34": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=35": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=36": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=37": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=38": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=39": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=40": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=41": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=42": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=43": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=44": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=45": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=46": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=47": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=48": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=49": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=50": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=51": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=52": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=53": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=54": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=55": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=56": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=57": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=58": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=59": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=60": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=61": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=62": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=63": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=64": {
+   "sable:mass": 0.125,
+   "sable:volume": 0.125
+  },
+  "octants=65": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=66": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=67": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=68": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=69": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=70": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=71": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=72": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=73": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=74": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=75": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=76": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=77": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=78": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=79": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=80": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=81": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=82": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=83": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=84": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=85": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=86": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=87": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=88": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=89": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=90": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=91": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=92": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=93": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=94": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=95": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=96": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=97": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=98": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=99": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=100": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=101": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=102": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=103": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=104": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=105": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=106": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=107": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=108": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=109": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=110": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=111": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=112": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=113": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=114": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=115": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=116": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=117": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=118": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=119": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=120": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=121": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=122": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=123": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=124": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=125": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=126": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=127": {
+   "sable:mass": 0.875,
+   "sable:volume": 0.875
+  },
+  "octants=128": {
+   "sable:mass": 0.125,
+   "sable:volume": 0.125
+  },
+  "octants=129": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=130": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=131": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=132": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=133": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=134": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=135": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=136": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=137": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=138": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=139": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=140": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=141": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=142": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=143": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=144": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=145": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=146": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=147": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=148": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=149": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=150": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=151": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=152": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=153": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=154": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=155": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=156": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=157": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=158": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=159": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=160": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=161": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=162": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=163": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=164": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=165": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=166": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=167": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=168": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=169": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=170": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=171": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=172": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=173": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=174": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=175": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=176": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=177": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=178": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=179": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=180": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=181": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=182": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=183": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=184": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=185": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=186": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=187": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=188": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=189": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=190": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=191": {
+   "sable:mass": 0.875,
+   "sable:volume": 0.875
+  },
+  "octants=192": {
+   "sable:mass": 0.25,
+   "sable:volume": 0.25
+  },
+  "octants=193": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=194": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=195": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=196": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=197": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=198": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=199": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=200": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=201": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=202": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=203": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=204": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=205": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=206": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=207": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=208": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=209": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=210": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=211": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=212": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=213": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=214": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=215": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=216": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=217": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=218": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=219": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=220": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=221": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=222": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=223": {
+   "sable:mass": 0.875,
+   "sable:volume": 0.875
+  },
+  "octants=224": {
+   "sable:mass": 0.375,
+   "sable:volume": 0.375
+  },
+  "octants=225": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=226": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=227": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=228": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=229": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=230": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=231": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=232": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=233": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=234": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=235": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=236": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=237": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=238": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=239": {
+   "sable:mass": 0.875,
+   "sable:volume": 0.875
+  },
+  "octants=240": {
+   "sable:mass": 0.5,
+   "sable:volume": 0.5
+  },
+  "octants=241": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=242": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=243": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=244": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=245": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=246": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=247": {
+   "sable:mass": 0.875,
+   "sable:volume": 0.875
+  },
+  "octants=248": {
+   "sable:mass": 0.625,
+   "sable:volume": 0.625
+  },
+  "octants=249": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=250": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=251": {
+   "sable:mass": 0.875,
+   "sable:volume": 0.875
+  },
+  "octants=252": {
+   "sable:mass": 0.75,
+   "sable:volume": 0.75
+  },
+  "octants=253": {
+   "sable:mass": 0.875,
+   "sable:volume": 0.875
+  },
+  "octants=254": {
+   "sable:mass": 0.875,
+   "sable:volume": 0.875
+  }
+ }
+}

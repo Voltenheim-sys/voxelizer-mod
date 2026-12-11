@@ -38,14 +38,21 @@ public final class VoxelSpaceModel implements IDynamicBakedModel {
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand,
                                     ModelData data, @Nullable RenderType renderType) {
         VoxelMesher.Mesh mesh = mesh(data);
-        if (mesh == null) return fallback.getQuads(state, side, rand, data, renderType);
+        if (mesh == null) {
+            // Placeholder only in its own (solid) layer, since getRenderTypes may have offered all layers.
+            if (renderType != null && renderType != RenderType.solid()) return List.of();
+            return fallback.getQuads(state, side, rand, data, renderType);
+        }
         return mesh.get(renderType, side);
     }
 
     @Override
     public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
         VoxelMesher.Mesh mesh = mesh(data);
-        return mesh == null ? fallback.getRenderTypes(state, rand, data) : mesh.renderTypes;
+        if (mesh != null) return mesh.renderTypes;
+        // No snapshot here. Sable's single-block ship renderer asks for layers with empty model data but
+        // then passes the real data to getQuads, so offer every layer and let getQuads sort it out.
+        return ChunkRenderTypeSet.all();
     }
 
     @Override
