@@ -15,5 +15,8 @@
   "tooltip.voxelizer.chisel.help": "Right-click a voxel space to carve. Sneak + right-click the air to change size.",
   "tooltip.voxelizer.voxel.help": "Right-click to place. Sneak + right-click the air to change size.",
   "message.voxelizer.chisel_size": "Chisel size: %s",
-  "message.voxelizer.place_size": "Placement size: %s"
+  "message.voxelizer.place_size": "Placement size: %s",
+  "gui.voxelizer.function_core": "Function Core",
+  "gui.voxelizer.function_core.hint": "< block",
+  "tooltip.voxelizer.voxelizer.help": "Right-click a block to voxelize it. Sneak + right-click a voxel space to set its function."
 }

@@ -2,6 +2,9 @@ package com.voxelizer.item;
 
 import com.voxelizer.block.VoxelSpaceBlock;
 import com.voxelizer.block.VoxelOps;
+import com.voxelizer.block.VoxelSpaceBlockEntity;
+import com.voxelizer.menu.FunctionCoreMenu;
+import net.minecraft.world.SimpleMenuProvider;
 import com.voxelizer.VoxelizerMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -36,6 +39,18 @@ public class VoxelizerItem extends Item {
         BlockState state = level.getBlockState(pos);
         Player player = context.getPlayer();
 
+        // Sneak + right-click a voxel space: open its function core.
+        if (state.getBlock() instanceof VoxelSpaceBlock && player != null && player.isShiftKeyDown()) {
+            if (level.isClientSide) return InteractionResult.SUCCESS;
+            if (!player.mayUseItemAt(pos, context.getClickedFace(), context.getItemInHand())) return InteractionResult.FAIL;
+            if (level.getBlockEntity(pos) instanceof VoxelSpaceBlockEntity space) {
+                player.openMenu(new SimpleMenuProvider(
+                        (id, inv, p) -> new FunctionCoreMenu(id, inv, space.coreContainer(), pos, p),
+                        Component.translatable("gui.voxelizer.function_core")), pos);
+            }
+            return InteractionResult.CONSUME;
+        }
+
         String refusal = whyNotConvertible(level, pos, state);
         if (refusal != null) {
             if (!level.isClientSide && player != null) {
@@ -59,6 +74,12 @@ public class VoxelizerItem extends Item {
             return InteractionResult.FAIL;
         }
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public void appendHoverText(net.minecraft.world.item.ItemStack stack, TooltipContext context,
+                                java.util.List<Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.voxelizer.voxelizer.help").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
     }
 
     /** Returns a lang key suffix explaining the refusal, or null if the block can be converted. */

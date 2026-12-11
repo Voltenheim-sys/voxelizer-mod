@@ -11,12 +11,22 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import com.voxelizer.function.VoxelFunction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -25,11 +35,40 @@ import org.jetbrains.annotations.Nullable;
  */
 public class VoxelSpaceBlockEntity extends BlockEntity {
     private static final String KEY_VOXELS = "voxels";
-    /** Reserved for the function layer (step 5): kept as-is through save/load until then. */
+    /** Function layer: {core: item, storage: [items]}. */
     private static final String KEY_FUNCTIONS = "functions";
+    public static final int STORAGE_SIZE = 27;
 
     private final VoxelStorage storage = new VoxelStorage();
-    private CompoundTag functions = new CompoundTag();
+    private VoxelFunction function = VoxelFunction.NONE;
+    private boolean loading;
+    /** The function core slot: the block whose function this space takes on. */
+    private final SimpleContainer core = new SimpleContainer(1) {
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            onCoreChanged();
+        }
+
+        @Override
+        public boolean stillValid(Player player) {
+            return Container.stillValidBlockEntity(VoxelSpaceBlockEntity.this, player);
+        }
+    };
+    /** The space's own inventory, used by the storage function. */
+    private final SimpleContainer items = new SimpleContainer(STORAGE_SIZE) {
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            VoxelSpaceBlockEntity.this.setChanged(); // also updates comparators
+        }
+
+        @Override
+        public boolean stillValid(Player player) {
+            return function == VoxelFunction.STORAGE && Container.stillValidBlockEntity(VoxelSpaceBlockEntity.this, player);
+        }
+    };
+    private final InvWrapper storageHandler = new InvWrapper(items);
     @Nullable
     private VoxelShape cachedShape;
     /** Client only: snapshot for the chunk mesher. */
@@ -64,6 +103,56 @@ public class VoxelSpaceBlockEntity extends BlockEntity {
         BlockState previous = storage.set(x, y, z, material);
         if (previous != material) onContentsChanged();
         return previous;
+    }
+
+    // ---- function layer ----
+
+    public VoxelFunction function() {
+        return function;
+    }
+
+    public Container coreContainer() {
+        return core;
+    }
+
+    public Container storageContainer() {
+        return items;
+    }
+
+    /** Item access for hoppers, pipes and Create funnels; only while the space is storage. */
+    @Nullable
+    public IItemHandler itemHandler() {
+        return function == VoxelFunction.STORAGE ? storageHandler : null;
+    }
+
+    /** The name shown on the function's screen: the core block's name. */
+    public Component functionTitle() {
+        ItemStack stack = core.getItem(0);
+        return stack.isEmpty() ? Component.translatable("block.voxelizer.voxel_space") : stack.getHoverName();
+    }
+
+    private void onCoreChanged() {
+        if (loading) return;
+        VoxelFunction next = VoxelFunction.of(core.getItem(0));
+        if (next != function) {
+            if (function.hasOwnInventory() && !next.hasOwnInventory() && level != null && !level.isClientSide) {
+                // Conservation for items too: the old storage spills out rather than vanishing.
+                Containers.dropContents(level, worldPosition, items);
+            }
+            function = next;
+            if (level != null) {
+                level.invalidateCapabilities(worldPosition);
+                level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+            }
+        }
+        setChanged();
+    }
+
+    /** Drops the core block and stored items, for when the space is removed. */
+    public void dropFunctionContents() {
+        if (level == null || level.isClientSide) return;
+        Containers.dropContents(level, worldPosition, items);
+        Containers.dropContents(level, worldPosition, core);
     }
 
     public VoxelShape getShape() {
@@ -140,14 +229,28 @@ public class VoxelSpaceBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put(KEY_VOXELS, storage.save());
-        if (!functions.isEmpty()) tag.put(KEY_FUNCTIONS, functions.copy());
+        if (!core.isEmpty() || !items.isEmpty()) {
+            CompoundTag f = new CompoundTag();
+            if (!core.getItem(0).isEmpty()) f.put("core", core.getItem(0).save(registries));
+            ContainerHelper.saveAllItems(f, items.getItems(), registries);
+            tag.put(KEY_FUNCTIONS, f);
+        }
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         storage.load(tag.getCompound(KEY_VOXELS), registries.lookupOrThrow(Registries.BLOCK));
-        functions = tag.contains(KEY_FUNCTIONS, Tag.TAG_COMPOUND) ? tag.getCompound(KEY_FUNCTIONS).copy() : new CompoundTag();
+        CompoundTag f = tag.getCompound(KEY_FUNCTIONS);
+        loading = true;
+        try {
+            core.setItem(0, f.contains("core", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, f.getCompound("core")) : ItemStack.EMPTY);
+            items.clearContent();
+            ContainerHelper.loadAllItems(f, items.getItems(), registries);
+        } finally {
+            loading = false;
+        }
+        function = VoxelFunction.of(core.getItem(0));
         cachedShape = null;
         if (level != null && level.isClientSide) {
             // New data from the server: rebuild the mesh.

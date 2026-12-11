@@ -1,7 +1,19 @@
 package com.voxelizer.block;
 
 import com.mojang.serialization.MapCodec;
+import com.voxelizer.function.VoxelFunction;
+import com.voxelizer.item.ChiselItem;
+import com.voxelizer.item.VoxelItem;
+import com.voxelizer.item.VoxelizerItem;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -104,6 +116,51 @@ public class VoxelSpaceBlock extends BaseEntityBlock {
     protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
         // Darken neighbours' ambient occlusion only when full, like a normal solid block.
         return state.getValue(OPAQUE) ? 0.2F : 1.0F;
+    }
+
+    // ---- function layer ----
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
+        // Our own tools act on the voxels themselves, so the function screen must not get in the way.
+        if (stack.getItem() instanceof ChiselItem || stack.getItem() instanceof VoxelItem
+                || stack.getItem() instanceof VoxelizerItem) {
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        }
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof VoxelSpaceBlockEntity space) || space.function() == VoxelFunction.NONE) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        space.function().open(player, level, pos, space.storageContainer(), space.functionTitle());
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VoxelSpaceBlockEntity space) {
+            space.dropFunctionContents();
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        // Comparators read the storage like a chest.
+        if (level.getBlockEntity(pos) instanceof VoxelSpaceBlockEntity space && space.function() == VoxelFunction.STORAGE) {
+            return AbstractContainerMenu.getRedstoneSignalFromContainer(space.storageContainer());
+        }
+        return 0;
     }
 
     /** The state a space with this content should have (light, opacity, coarse shape). */

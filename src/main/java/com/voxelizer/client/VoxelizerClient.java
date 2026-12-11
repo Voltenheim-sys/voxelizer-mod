@@ -3,6 +3,8 @@ package com.voxelizer.client;
 import com.voxelizer.VoxelizerMod;
 import com.voxelizer.registry.ModBlocks;
 import com.voxelizer.registry.ModItems;
+import com.voxelizer.registry.ModMenus;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import java.util.Map;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.BakedModel;
@@ -23,6 +25,7 @@ public final class VoxelizerClient {
         modBus.addListener(VoxelizerClient::onBakingCompleted);
         modBus.addListener(VoxelizerClient::onBlockColors);
         modBus.addListener(VoxelizerClient::onItemColors);
+        modBus.addListener(VoxelizerClient::onMenuScreens);
         NeoForge.EVENT_BUS.addListener(VoxelHighlight::onHighlight);
     }
 
@@ -50,6 +53,10 @@ public final class VoxelizerClient {
     private static void onBakingCompleted(ModelEvent.BakingCompleted event) {
         // Models (ours and every material's) were rebaked: drop meshes built from the old ones.
         MaterialFaces.invalidateAll();
+    }
+
+    private static void onMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.FUNCTION_CORE.get(), FunctionCoreScreen::new);
     }
 
     private static void onBlockColors(RegisterColorHandlersEvent.Block event) {

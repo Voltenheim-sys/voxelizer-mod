@@ -6,6 +6,9 @@ import com.voxelizer.registry.ModBlockEntities;
 import com.voxelizer.registry.ModBlocks;
 import com.voxelizer.registry.ModDataComponents;
 import com.voxelizer.registry.ModItems;
+import com.voxelizer.registry.ModMenus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
@@ -25,6 +28,8 @@ public final class VoxelizerMod {
         ModItems.ITEMS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
+        ModMenus.MENUS.register(modBus);
+        modBus.addListener(VoxelizerMod::registerCapabilities);
         modBus.addListener(VoxelizerMod::addCreative);
     }
 
@@ -34,6 +39,12 @@ public final class VoxelizerMod {
             event.accept(ModItems.VOXELIZER.get());
             event.accept(ModItems.CHISEL.get());
         }
+    }
+
+    private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        // Hoppers, pipes and Create funnels see a storage-function space as a 27-slot inventory.
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.VOXEL_SPACE.get(),
+                (space, side) -> space.itemHandler());
     }
 
     public static ResourceLocation id(String path) {

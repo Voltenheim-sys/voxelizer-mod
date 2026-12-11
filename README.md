@@ -48,6 +48,16 @@ To try it in the modpack, copy the jar into the instance's `mods` folder. Make a
 - Voxel spaces are ordinary chunk-mesh blocks, so Sable's vehicle renderer draws them with the rest of the ship, and the voxel outline uses the camera Sable hands to the highlight event, so it lands on the moving ship.
 - Sable bakes physics colliders, mass and solidity per *block state*, without block entities. The block state therefore carries a coarse 2x2x2 summary of the voxels (`octants`), and code that can't see the block entity gets that shape instead of a full cube. Sable's mass and buoyancy volume are set per state too, through `data/voxelizer/physics_block_properties/voxel_space.json`, scaled by how many octants are filled. Sable's single-block ship renderer asks a model for its render layers with empty model data, so the voxel model then offers every layer and fills them from the real data it gets afterwards (glass voxels stay translucent on one-block ships). Voxel-exact physics on ships would need mixins into Sable internals; that's left until in-game testing shows it's needed.
 
+## Function shells (step 5)
+
+Sneak + right-click a voxel space with the Voxelizer to open its **Function Core**: one slot for a block that gives the space that block's function. Right-click the space (with anything but the mod's own tools) to use it.
+
+- **Storage:** chest, trapped chest, barrel (27 slots of its own; hoppers, pipes, Create funnels and comparators work with it). Add modded storage blocks to `#voxelizer:functions/storage`.
+- **Ender chest:** opens your ender chest inventory.
+- **Stations:** crafting table (`#voxelizer:functions/crafting` for modded ones), stonecutter, smithing table, loom, grindstone, cartography table, anvil (a voxel anvil never gets damaged).
+- The core block is a real item: take it out to get it back. Changing storage to a non-storage function, or removing the space, drops the stored items instead of deleting them.
+- Furnaces come next.
+
 ## Tests
 
 `gradlew runGameTestServer` runs the automated checks in `com.voxelizer.test.VoxelGameTests` (storage save/load, conversion rules, conservation when carving, placement) and exits.

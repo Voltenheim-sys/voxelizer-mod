@@ -181,4 +181,42 @@ public final class VoxelGameTests {
                 net.minecraft.world.phys.shapes.BooleanOp.AND), "carved octant is open in the coarse shape");
         h.succeed();
     }
+
+    @GameTest(template = EMPTY)
+    public static void functionCoreSwitchesFunctionsAndKeepsItems(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        h.setBlock(MID, Blocks.OAK_PLANKS);
+        BlockPos abs = h.absolutePos(MID);
+        VoxelOps.convert(level, abs, null);
+        VoxelSpaceBlockEntity be = (VoxelSpaceBlockEntity) level.getBlockEntity(abs);
+
+        be.coreContainer().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST));
+        h.assertTrue(be.function() == com.voxelizer.function.VoxelFunction.STORAGE, "chest core gives storage");
+        h.assertTrue(be.itemHandler() != null, "storage exposes an item handler");
+        be.storageContainer().setItem(3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 5));
+
+        // Chest -> barrel keeps the contents (both are storage).
+        be.coreContainer().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BARREL));
+        h.assertTrue(be.storageContainer().getItem(3).getCount() == 5, "contents kept when swapping storage blocks");
+
+        // Survives a save/load.
+        CompoundTag tag = be.saveWithFullMetadata(level.registryAccess());
+        VoxelSpaceBlockEntity copy = new VoxelSpaceBlockEntity(abs, level.getBlockState(abs));
+        copy.loadWithComponents(tag, level.registryAccess());
+        h.assertTrue(copy.function() == com.voxelizer.function.VoxelFunction.STORAGE, "function restored after load");
+        h.assertTrue(copy.storageContainer().getItem(3).is(net.minecraft.world.item.Items.DIAMOND), "items restored after load");
+
+        // Switching to a crafting table spills the stored items instead of deleting them.
+        be.coreContainer().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CRAFTING_TABLE));
+        h.assertTrue(be.function() == com.voxelizer.function.VoxelFunction.CRAFTING, "crafting table core gives crafting");
+        h.assertTrue(be.storageContainer().isEmpty(), "storage emptied");
+        int dropped = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(abs).inflate(2.0),
+                        e -> e.getItem().is(net.minecraft.world.item.Items.DIAMOND))
+                .stream().mapToInt(e -> e.getItem().getCount()).sum();
+        h.assertTrue(dropped == 5, "5 diamonds dropped, found " + dropped);
+        h.assertTrue(com.voxelizer.function.VoxelFunction.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT))
+                == com.voxelizer.function.VoxelFunction.NONE, "dirt has no function");
+        h.succeed();
+    }
 }
