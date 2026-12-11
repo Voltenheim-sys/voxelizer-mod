@@ -1,6 +1,7 @@
 package com.voxelizer;
 
 import com.mojang.logging.LogUtils;
+import com.voxelizer.registry.ModAttachments;
 import com.voxelizer.registry.ModBlockEntities;
 import com.voxelizer.registry.ModBlocks;
 import com.voxelizer.registry.ModDataComponents;
@@ -23,6 +24,7 @@ public final class VoxelizerMod {
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
+        ModAttachments.ATTACHMENTS.register(modBus);
         modBus.addListener(VoxelizerMod::addCreative);
     }
 
@@ -30,6 +32,7 @@ public final class VoxelizerMod {
         // Voxels are deliberately not in the creative menu: they only come from carving.
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(ModItems.VOXELIZER.get());
+            event.accept(ModItems.CHISEL.get());
         }
     }
 

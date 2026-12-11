@@ -1,0 +1,163 @@
+package com.voxelizer.test;
+
+import com.voxelizer.VoxelizerMod;
+import com.voxelizer.block.VoxelOps;
+import com.voxelizer.block.VoxelRegion;
+import com.voxelizer.block.VoxelSpaceBlock;
+import com.voxelizer.block.VoxelSpaceBlockEntity;
+import com.voxelizer.item.VoxelizerItem;
+import com.voxelizer.storage.VoxelStorage;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Automated checks for the voxel core. Run on the laptop with {@code gradlew runGameTestServer}.
+ * Each test uses the empty 3x3x3 structure at data/voxelizer/structure/empty.nbt.
+ */
+@GameTestHolder(VoxelizerMod.MODID)
+@PrefixGameTestTemplate(false)
+public final class VoxelGameTests {
+    private static final String EMPTY = "voxelizer:empty";
+    private static final BlockPos MID = new BlockPos(1, 1, 1);
+
+    private VoxelGameTests() {}
+
+    @GameTest(template = EMPTY)
+    public static void storageSaveLoadRoundTrip(GameTestHelper h) {
+        BlockState stone = Blocks.STONE.defaultBlockState();
+        BlockState log = Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+        VoxelStorage s = new VoxelStorage();
+        s.fill(stone);
+        s.set(0, 0, 0, Blocks.AIR.defaultBlockState());
+        s.set(15, 15, 15, log);
+        s.set(3, 7, 9, log);
+
+        CompoundTag tag = s.save();
+        VoxelStorage loaded = new VoxelStorage();
+        loaded.load(tag, h.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK));
+
+        h.assertTrue(loaded.filledCount() == VoxelStorage.VOLUME - 1, "filled count " + loaded.filledCount());
+        h.assertTrue(loaded.count(log) == 2, "log count " + loaded.count(log));
+        h.assertTrue(loaded.count(stone) == VoxelStorage.VOLUME - 3, "stone count " + loaded.count(stone));
+        h.assertTrue(loaded.get(15, 15, 15) == log, "log state (axis) kept");
+        h.assertTrue(!loaded.isFilled(0, 0, 0), "removed voxel stays empty");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void storageCompactDropsUnusedMaterials(GameTestHelper h) {
+        VoxelStorage s = new VoxelStorage();
+        s.fill(Blocks.STONE.defaultBlockState());
+        s.set(1, 1, 1, Blocks.DIRT.defaultBlockState());
+        s.set(1, 1, 1, Blocks.STONE.defaultBlockState());
+        s.compact();
+        h.assertTrue(s.paletteSize() == 2, "palette should be air + stone, was " + s.paletteSize());
+        h.assertTrue(s.isFull(), "still full");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void convertStoneGivesFullSpace(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        h.setBlock(MID, Blocks.STONE);
+        BlockPos abs = h.absolutePos(MID);
+        h.assertTrue(VoxelizerItem.whyNotConvertible(level, abs, level.getBlockState(abs)) == null, "stone convertible");
+        h.assertTrue(VoxelOps.convert(level, abs, null), "convert ran");
+
+        BlockState state = level.getBlockState(abs);
+        h.assertTrue(state.getBlock() instanceof VoxelSpaceBlock, "became voxel space");
+        h.assertTrue(state.getValue(VoxelSpaceBlock.OPAQUE), "full stone space is opaque");
+        VoxelSpaceBlockEntity be = (VoxelSpaceBlockEntity) level.getBlockEntity(abs);
+        h.assertTrue(be != null && be.storage().count(Blocks.STONE.defaultBlockState()) == VoxelStorage.VOLUME,
+                "exactly 4096 stone voxels");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void refusesChestsSlabsAndBedrock(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos abs = h.absolutePos(MID);
+        h.setBlock(MID, Blocks.CHEST);
+        h.assertTrue("block_entity".equals(VoxelizerItem.whyNotConvertible(level, abs, level.getBlockState(abs))), "chest refused");
+        h.setBlock(MID, Blocks.STONE_SLAB);
+        h.assertTrue("not_full".equals(VoxelizerItem.whyNotConvertible(level, abs, level.getBlockState(abs))), "slab refused");
+        h.setBlock(MID, Blocks.BEDROCK);
+        h.assertTrue("unbreakable".equals(VoxelizerItem.whyNotConvertible(level, abs, level.getBlockState(abs))), "bedrock refused");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void carvingConservesVoxelsAndEmptySpaceBecomesAir(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        h.setBlock(MID, Blocks.GLOWSTONE);
+        BlockPos abs = h.absolutePos(MID);
+        VoxelOps.convert(level, abs, null);
+        h.assertTrue(level.getBlockState(abs).getValue(VoxelSpaceBlock.LIGHT) == 15, "glowstone light kept");
+
+        int total = 0;
+        // Eight 8x8x8 cuts empty the whole space.
+        for (int y = 0; y < 16; y += 8)
+            for (int z = 0; z < 16; z += 8)
+                for (int x = 0; x < 16; x += 8) {
+                    Object2IntMap<BlockState> out = VoxelOps.carve(level, new VoxelRegion(abs, x, y, z, 8));
+                    total += out.getInt(Blocks.GLOWSTONE.defaultBlockState());
+                    if (total < VoxelStorage.VOLUME) {
+                        h.assertTrue(level.getBlockState(abs).getBlock() instanceof VoxelSpaceBlock, "still a space mid-way");
+                        h.assertTrue(!level.getBlockState(abs).getValue(VoxelSpaceBlock.OPAQUE), "carved space not opaque");
+                    }
+                }
+        h.assertTrue(total == VoxelStorage.VOLUME, "carved exactly 4096, got " + total);
+        h.assertTrue(level.getBlockState(abs).isAir(), "empty space turned into air");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void placingCreatesSpaceAndRespectsBudget(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos abs = h.absolutePos(MID);
+        BlockState planks = Blocks.OAK_PLANKS.defaultBlockState();
+
+        int placed = VoxelOps.place(level, new VoxelRegion(abs, 0, 0, 0, 4), planks, 10, null, Direction.UP);
+        h.assertTrue(placed == 10, "budget of 10 respected, placed " + placed);
+        h.assertTrue(level.getBlockState(abs).getBlock() instanceof VoxelSpaceBlock, "new space created in air");
+
+        int more = VoxelOps.place(level, new VoxelRegion(abs, 0, 0, 0, 4), planks, 1000, null, Direction.UP);
+        h.assertTrue(more == 64 - 10, "fills only the empty voxels of the 4x4x4 cube, placed " + more);
+
+        VoxelSpaceBlockEntity be = (VoxelSpaceBlockEntity) level.getBlockEntity(abs);
+        h.assertTrue(be != null && be.storage().count(planks) == 64, "64 plank voxels in total");
+        h.assertTrue(!be.getShape().isEmpty() && be.getShape().bounds().maxX <= 4.0 / 16.0 + 1.0E-6, "shape follows voxels");
+
+        h.setBlock(new BlockPos(1, 1, 0), Blocks.STONE);
+        int blocked = VoxelOps.place(level, new VoxelRegion(h.absolutePos(new BlockPos(1, 1, 0)), 0, 0, 0, 1), planks, 1, null, Direction.UP);
+        h.assertTrue(blocked == 0, "can't place into a normal block");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void blockEntitySurvivesSaveAndLoad(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        h.setBlock(MID, Blocks.STONE);
+        BlockPos abs = h.absolutePos(MID);
+        VoxelOps.convert(level, abs, null);
+        VoxelOps.carve(level, new VoxelRegion(abs, 0, 0, 0, 8));
+        VoxelSpaceBlockEntity be = (VoxelSpaceBlockEntity) level.getBlockEntity(abs);
+        CompoundTag tag = be.saveWithFullMetadata(level.registryAccess());
+
+        VoxelSpaceBlockEntity copy = new VoxelSpaceBlockEntity(abs, level.getBlockState(abs));
+        copy.loadWithComponents(tag, level.registryAccess());
+        h.assertTrue(copy.storage().filledCount() == VoxelStorage.VOLUME - 512, "filled after reload " + copy.storage().filledCount());
+        h.succeed();
+    }
+}

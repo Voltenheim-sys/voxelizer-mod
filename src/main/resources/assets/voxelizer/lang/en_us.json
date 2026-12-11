@@ -9,5 +9,11 @@
   "message.voxelizer.cannot_convert.unbreakable": "Unbreakable blocks can't be voxelized",
   "message.voxelizer.cannot_convert.blocked": "This block can't be voxelized",
   "message.voxelizer.cannot_convert.fluid": "Waterlogged blocks can't be voxelized",
-  "message.voxelizer.cannot_convert.not_full": "Only full cube blocks can be voxelized"
+  "message.voxelizer.cannot_convert.not_full": "Only full cube blocks can be voxelized",
+  "item.voxelizer.chisel": "Chisel",
+  "tooltip.voxelizer.size": "Size: %s voxels",
+  "tooltip.voxelizer.chisel.help": "Right-click a voxel space to carve. Sneak + right-click the air to change size.",
+  "tooltip.voxelizer.voxel.help": "Right-click to place. Sneak + right-click the air to change size.",
+  "message.voxelizer.chisel_size": "Chisel size: %s",
+  "message.voxelizer.place_size": "Placement size: %s"
 }

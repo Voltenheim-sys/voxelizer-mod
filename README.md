@@ -1,6 +1,6 @@
 # Voxelizer (NeoForge 1.21.1)
 
-Chisels & Bits style sculpting at 1/16 scale. Done so far: step 1 (storage, items, the voxel_space block) and step 2 (rendering and collision). The chisel tool and Sable compat come next.
+Chisels & Bits style sculpting at 1/16 scale. Done so far: step 1 (storage, items, the voxel_space block), step 2 (rendering and collision) and step 3 (chisel, placing voxels). Sable compat comes next.
 
 ## Build on the laptop (Windows)
 
@@ -34,9 +34,18 @@ To try it in the modpack, copy the jar into the instance's `mods` folder. Make a
 - The voxel item shows a small cube of its material.
 - The grey checker texture now only appears for a moment if a space renders before its data arrives.
 
-## Known limits
+## Carving and placing (step 3)
 
-- A voxel space can't be mined in survival (spec: removal only with the chisel). Creative players can break it. The chisel arrives in step 3.
+- **Chisel** (Tools tab, or craft: amethyst shard top-right, iron ingot centre, stick bottom-left; 512 uses). Right-click a voxel space to cut a cube of voxels; the cut voxels go to your inventory (none in creative). Sneak + right-click the air to switch the size between 1, 2, 4 and 8 voxels. Each cut costs one durability. Left-click does nothing, so it never breaks a whole block by accident.
+- **Placing:** right-click with voxels to fill a cube in front of the face you're looking at, at your placement size (sneak + right-click the air with voxels to switch 1/2/4/8). Placing against a normal block creates a new voxel space in the air in front of it. Only empty voxels are filled, and never more than the stack holds.
+- When the last voxel is cut, the space turns back into air.
+- The outline shows the exact voxel cube a click will cut or fill.
+- Claim mods (Open Parties and Claims, etc.) are respected: carving fires the block-break event, placing fires the block-place event.
+- A voxel space still can't be mined whole in survival; only the chisel removes voxels. Creative players can break it.
+
+## Tests
+
+`gradlew runGameTestServer` runs the automated checks in `com.voxelizer.test.VoxelGameTests` (storage save/load, conversion rules, conservation when carving, placement) and exits.
 
 ## Save format (NBT, extensible)
 

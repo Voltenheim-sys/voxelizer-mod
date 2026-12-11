@@ -22,5 +22,11 @@ public final class ModDataComponents {
                     .persistent(BlockState.CODEC)
                     .networkSynchronized(ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY)));
 
+    /** Chisel cut size in voxels: 1, 2, 4 or 8. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TOOL_SIZE =
+            COMPONENTS.registerComponentType("tool_size", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     private ModDataComponents() {}
 }

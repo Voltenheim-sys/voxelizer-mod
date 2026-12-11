@@ -13,6 +13,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 /** Client-only entry point: never loaded on a dedicated server. */
 @Mod(value = VoxelizerMod.MODID, dist = Dist.CLIENT)
@@ -22,6 +23,7 @@ public final class VoxelizerClient {
         modBus.addListener(VoxelizerClient::onBakingCompleted);
         modBus.addListener(VoxelizerClient::onBlockColors);
         modBus.addListener(VoxelizerClient::onItemColors);
+        NeoForge.EVENT_BUS.addListener(VoxelHighlight::onHighlight);
     }
 
     private static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {

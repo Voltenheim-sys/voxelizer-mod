@@ -50,6 +50,15 @@ public class VoxelSpaceBlockEntity extends BlockEntity {
         onContentsChanged();
     }
 
+    /**
+     * Applies several voxel changes at once and sends one update afterwards. The editor may
+     * only change voxels; an empty result turns the space back into air.
+     */
+    public void edit(java.util.function.Consumer<VoxelStorage> editor) {
+        editor.accept(storage);
+        onContentsChanged();
+    }
+
     /** Sets one voxel (air = remove) and returns what was there. */
     public BlockState setVoxel(int x, int y, int z, BlockState material) {
         BlockState previous = storage.set(x, y, z, material);

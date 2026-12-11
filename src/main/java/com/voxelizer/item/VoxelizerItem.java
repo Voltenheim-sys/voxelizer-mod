@@ -1,14 +1,12 @@
 package com.voxelizer.item;
 
 import com.voxelizer.block.VoxelSpaceBlock;
-import com.voxelizer.block.VoxelSpaceBlockEntity;
-import com.voxelizer.registry.ModBlocks;
+import com.voxelizer.block.VoxelOps;
 import com.voxelizer.VoxelizerMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -17,9 +15,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.neoforge.common.CommonHooks;
 import org.jetbrains.annotations.Nullable;
 
@@ -59,21 +55,9 @@ public class VoxelizerItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        BlockState space = VoxelSpaceBlock.stateFor(ModBlocks.VOXEL_SPACE.get().defaultBlockState(),
-                state.getLightEmission(level, pos), state.canOcclude());
-        SoundType sound = state.getSoundType(level, pos, player);
-        // Swap the block without neighbour updates first: until the block entity is filled the
-        // space is empty, and a neighbour checking it now (a torch on its side) would pop off.
-        if (!level.setBlock(pos, space, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) {
+        if (!VoxelOps.convert(level, pos, player)) {
             return InteractionResult.FAIL;
         }
-        if (level.getBlockEntity(pos) instanceof VoxelSpaceBlockEntity be) {
-            be.fill(state); // exactly 4,096 voxels of the original material
-        }
-        level.blockUpdated(pos, space.getBlock());
-        space.updateNeighbourShapes(level, pos, Block.UPDATE_ALL);
-        level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
-        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, space));
         return InteractionResult.CONSUME;
     }
 

@@ -1,6 +1,7 @@
 package com.voxelizer.registry;
 
 import com.voxelizer.VoxelizerMod;
+import com.voxelizer.item.ChiselItem;
 import com.voxelizer.item.VoxelItem;
 import com.voxelizer.item.VoxelizerItem;
 import net.minecraft.world.item.Item;
@@ -17,6 +18,9 @@ public final class ModItems {
     /** Decided 2026-12-11: stacks of 64; a voxel pouch for bulk storage comes later. */
     public static final DeferredItem<VoxelItem> VOXEL = ITEMS.registerItem("voxel",
             VoxelItem::new, new Item.Properties().stacksTo(64));
+
+    public static final DeferredItem<ChiselItem> CHISEL = ITEMS.registerItem("chisel",
+            ChiselItem::new, new Item.Properties().durability(512));
 
     private ModItems() {}
 }
