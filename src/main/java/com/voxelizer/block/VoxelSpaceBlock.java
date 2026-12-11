@@ -29,10 +29,29 @@ public class VoxelSpaceBlock extends BaseEntityBlock {
      * like the original block did. Also cached in the state for the light engine.
      */
     public static final BooleanProperty OPAQUE = BooleanProperty.create("opaque");
+    /**
+     * Coarse 2x2x2 occupancy (see {@link com.voxelizer.storage.VoxelStorage#octantMask()}). Code that
+     * only sees the block state (Sable's physics colliders, mass and solidity; contraption
+     * renderers without block entities) gets a shape close to the real one instead of a full cube.
+     */
+    public static final IntegerProperty OCTANTS = IntegerProperty.create("octants", 0, 255);
+    private static final VoxelShape[] OCTANT_SHAPES = new VoxelShape[256];
+
+    static {
+        for (int mask = 0; mask < 256; mask++) {
+            VoxelShape shape = Shapes.empty();
+            for (int o = 0; o < 8; o++) {
+                if ((mask & (1 << o)) == 0) continue;
+                double x = (o & 1) * 0.5, z = ((o >> 1) & 1) * 0.5, y = ((o >> 2) & 1) * 0.5;
+                shape = Shapes.or(shape, Shapes.box(x, y, z, x + 0.5, y + 0.5, z + 0.5));
+            }
+            OCTANT_SHAPES[mask] = shape.optimize();
+        }
+    }
 
     public VoxelSpaceBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(LIGHT, 0).setValue(OPAQUE, false));
+        registerDefaultState(stateDefinition.any().setValue(LIGHT, 0).setValue(OPAQUE, false).setValue(OCTANTS, 0));
     }
 
     @Override
@@ -42,7 +61,7 @@ public class VoxelSpaceBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LIGHT, OPAQUE);
+        builder.add(LIGHT, OPAQUE, OCTANTS);
     }
 
     @Nullable
@@ -62,7 +81,8 @@ public class VoxelSpaceBlock extends BaseEntityBlock {
         if (level.getBlockEntity(pos) instanceof VoxelSpaceBlockEntity space) {
             return space.getShape();
         }
-        return Shapes.block();
+        // No block entity visible (physics bakers, contraption worlds): use the coarse summary.
+        return OCTANT_SHAPES[state.getValue(OCTANTS)];
     }
 
     @Override
@@ -86,8 +106,8 @@ public class VoxelSpaceBlock extends BaseEntityBlock {
         return state.getValue(OPAQUE) ? 0.2F : 1.0F;
     }
 
-    /** The state a space with this content should have (light level and opacity). */
-    public static BlockState stateFor(BlockState current, int light, boolean opaque) {
-        return current.setValue(LIGHT, light).setValue(OPAQUE, opaque);
+    /** The state a space with this content should have (light, opacity, coarse shape). */
+    public static BlockState stateFor(BlockState current, int light, boolean opaque, int octants) {
+        return current.setValue(LIGHT, light).setValue(OPAQUE, opaque).setValue(OCTANTS, octants);
     }
 }

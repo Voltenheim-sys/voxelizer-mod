@@ -43,6 +43,11 @@ To try it in the modpack, copy the jar into the instance's `mods` folder. Make a
 - Claim mods (Open Parties and Claims, etc.) are respected: carving fires the block-break event, placing fires the block-place event.
 - A voxel space still can't be mined whole in survival; only the chisel removes voxels. Creative players can break it.
 
+## Sable and other contraption mods (step 4)
+
+- Voxel spaces are ordinary chunk-mesh blocks, so Sable's vehicle renderer draws them with the rest of the ship, and the voxel outline uses the camera Sable hands to the highlight event, so it lands on the moving ship.
+- Sable bakes physics colliders, mass and solidity per *block state*, without block entities. The block state therefore carries a coarse 2x2x2 summary of the voxels (`octants`), and code that can't see the block entity gets that shape instead of a full cube. Voxel-exact physics on ships would need mixins into Sable internals; that's left until in-game testing shows it's needed.
+
 ## Tests
 
 `gradlew runGameTestServer` runs the automated checks in `com.voxelizer.test.VoxelGameTests` (storage save/load, conversion rules, conservation when carving, placement) and exits.

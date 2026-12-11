@@ -97,7 +97,7 @@ public class VoxelSpaceBlockEntity extends BlockEntity {
         }
         BlockState state = getBlockState();
         BlockState wanted = state.hasProperty(VoxelSpaceBlock.LIGHT)
-                ? VoxelSpaceBlock.stateFor(state, lightEmission(), storage.isFullAndOpaque())
+                ? VoxelSpaceBlock.stateFor(state, lightEmission(), storage.isFullAndOpaque(), storage.octantMask())
                 : state;
         if (wanted != state) {
             // Same block, new state: the block entity is kept and the light engine is told.

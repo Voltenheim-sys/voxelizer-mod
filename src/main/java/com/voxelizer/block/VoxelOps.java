@@ -39,7 +39,7 @@ public final class VoxelOps {
     public static boolean convert(Level level, BlockPos pos, @Nullable Player player) {
         BlockState state = level.getBlockState(pos);
         BlockState space = VoxelSpaceBlock.stateFor(ModBlocks.VOXEL_SPACE.get().defaultBlockState(),
-                state.getLightEmission(level, pos), state.canOcclude());
+                state.getLightEmission(level, pos), state.canOcclude(), 0xFF);
         SoundType sound = state.getSoundType(level, pos, player);
         // Swap the block without neighbour updates first: until the block entity is filled the
         // space is empty, and a neighbour checking it now (a torch on its side) would pop off.

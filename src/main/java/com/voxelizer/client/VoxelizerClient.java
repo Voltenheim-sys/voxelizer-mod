@@ -29,11 +29,13 @@ public final class VoxelizerClient {
     private static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
         Map<ModelResourceLocation, BakedModel> models = event.getModels();
         // Every voxel_space state (all light / opacity combinations) gets the voxel model.
+        // All states share one placeholder model, so they can share one wrapper too.
+        Map<BakedModel, VoxelSpaceModel> wrappers = new java.util.IdentityHashMap<>();
         for (BlockState state : ModBlocks.VOXEL_SPACE.get().getStateDefinition().getPossibleStates()) {
             ModelResourceLocation key = BlockModelShaper.stateToModelLocation(state);
             BakedModel placeholder = models.get(key);
             if (placeholder != null && !(placeholder instanceof VoxelSpaceModel)) {
-                models.put(key, new VoxelSpaceModel(placeholder));
+                models.put(key, wrappers.computeIfAbsent(placeholder, VoxelSpaceModel::new));
             }
         }
         ModelResourceLocation voxelItem = ModelResourceLocation.inventory(ModItems.VOXEL.getId());

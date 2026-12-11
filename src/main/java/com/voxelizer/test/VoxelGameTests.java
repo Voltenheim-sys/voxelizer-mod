@@ -161,4 +161,24 @@ public final class VoxelGameTests {
         h.assertTrue(copy.storage().filledCount() == VoxelStorage.VOLUME - 512, "filled after reload " + copy.storage().filledCount());
         h.succeed();
     }
+
+    @GameTest(template = EMPTY)
+    public static void stateCarriesCoarseShapeForPhysicsMods(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        h.setBlock(MID, Blocks.STONE);
+        BlockPos abs = h.absolutePos(MID);
+        VoxelOps.convert(level, abs, null);
+        h.assertTrue(level.getBlockState(abs).getValue(VoxelSpaceBlock.OCTANTS) == 0xFF, "full space has all octants");
+        // Cut the top-north-east... octant at x 8-15, y 8-15, z 0-7: bit (1<<2)|(0<<1)|1 = 5.
+        VoxelOps.carve(level, new VoxelRegion(abs, 8, 8, 0, 8));
+        BlockState state = level.getBlockState(abs);
+        h.assertTrue(state.getValue(VoxelSpaceBlock.OCTANTS) == (0xFF & ~(1 << 5)), "octant 5 cleared, got " + state.getValue(VoxelSpaceBlock.OCTANTS));
+        // Without a block entity (what Sable's collider baker sees) the shape comes from the state.
+        net.minecraft.world.phys.shapes.VoxelShape coarse = state.getShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        h.assertTrue(!coarse.isEmpty() && coarse.bounds().maxY == 1.0, "coarse shape present");
+        h.assertTrue(!net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(coarse,
+                net.minecraft.world.phys.shapes.Shapes.box(0.6, 0.6, 0.1, 0.9, 0.9, 0.4),
+                net.minecraft.world.phys.shapes.BooleanOp.AND), "carved octant is open in the coarse shape");
+        h.succeed();
+    }
 }

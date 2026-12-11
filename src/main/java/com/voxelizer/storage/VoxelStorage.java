@@ -67,6 +67,24 @@ public final class VoxelStorage {
         return palette.get(id);
     }
 
+    /**
+     * A coarse 2x2x2 summary: bit {@code (y<<2)|(z<<1)|x} (each 0 or 1 for the low/high half) is set
+     * when at least half of that 8x8x8 octant is filled. Used where only the block state is
+     * visible (physics mods that bake colliders per state, such as Sable).
+     */
+    public int octantMask() {
+        int[] filledPer = new int[8];
+        for (int i = 0; i < VOLUME; i++) {
+            if (data[i] != 0) {
+                int x = i & 15, z = (i >> 4) & 15, y = i >> 8;
+                filledPer[((y >> 3) << 2) | ((z >> 3) << 1) | (x >> 3)]++;
+            }
+        }
+        int mask = 0;
+        for (int o = 0; o < 8; o++) if (filledPer[o] >= 256) mask |= 1 << o;
+        return mask;
+    }
+
     /** True when every voxel is filled and every material is a solid, light-blocking block. */
     public boolean isFullAndOpaque() {
         if (!isFull()) return false;
