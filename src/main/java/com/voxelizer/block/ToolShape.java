@@ -7,9 +7,7 @@ public enum ToolShape {
     /** A row right across the block, size voxels thick. */
     LINE,
     /** A whole layer parallel to the clicked face, size voxels thick. */
-    PLANE,
-    /** A ball around the clicked voxel, about 2 x size - 1 voxels across. */
-    SPHERE;
+    PLANE;
 
     public static ToolShape byId(int id) {
         ToolShape[] all = values();

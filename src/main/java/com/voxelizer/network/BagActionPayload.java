@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -19,10 +18,10 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * Client -> server, from the bag screen: select a material to build with, or take a stack of it
  * out. The material is named, not just its slot, so a bag that changed meanwhile can't mix them up.
  */
-public record BagActionPayload(boolean offhand, BlockState material, boolean takeOut) implements CustomPacketPayload {
+public record BagActionPayload(int slot, BlockState material, boolean takeOut) implements CustomPacketPayload {
     public static final Type<BagActionPayload> TYPE = new Type<>(VoxelizerMod.id("bag_action"));
     public static final StreamCodec<ByteBuf, BagActionPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.BOOL, BagActionPayload::offhand,
+            ByteBufCodecs.VAR_INT, BagActionPayload::slot,
             ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), BagActionPayload::material,
             ByteBufCodecs.BOOL, BagActionPayload::takeOut,
             BagActionPayload::new);
@@ -35,8 +34,8 @@ public record BagActionPayload(boolean offhand, BlockState material, boolean tak
     public static void handle(BagActionPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             var player = context.player();
-            var bag = player.getItemInHand(payload.offhand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
-            if (!(bag.getItem() instanceof VoxelBagItem)) return;
+            var bag = VoxelBagItem.bagAt(player, payload.slot());
+            if (bag == null) return;
             BagContents contents = VoxelBagItem.contents(bag);
             int index = contents.indexOf(payload.material());
             if (index < 0) return;

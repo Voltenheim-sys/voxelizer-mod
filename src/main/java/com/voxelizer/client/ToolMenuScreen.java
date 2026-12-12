@@ -16,8 +16,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Matrix4f;
 
 /**
- * Radial tool menu, opened by holding the tool-menu key with a chisel, voxel or bag in the main
- * hand. Outer ring: shape. Inner ring: size. Point at an option and release the key (or click) to
+ * Radial tool menu, opened by holding the tool-menu key with the chisel in the main hand. Outer ring: shape. Inner ring: size. Point at an option and release the key (or click) to
  * pick it.
  */
 public class ToolMenuScreen extends Screen {
@@ -43,25 +42,29 @@ public class ToolMenuScreen extends Screen {
         this.size = ToolMode.size(player, stack);
     }
 
-    /** Which option the mouse points at: 0..3 shapes, 4..7 sizes, -1 none. */
+    /** Which option the mouse points at: 0..SHAPES-1 shapes, SIZE_BASE.. sizes, -1 none. */
+    private static final int SIZE_BASE = 100;
+
     private int hovered(double mx, double my) {
         double dx = mx - width / 2.0, dy = my - height / 2.0;
         double dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < INNER_R0) return -1;
-        // Angle from straight up, clockwise, 0..1; each ring has 4 quarter segments.
-        double turn = (Math.atan2(dx, -dy) / (2 * Math.PI) + 1.0 + 1.0 / 8) % 1.0;
-        int seg = (int) (turn * 4) & 3;
-        return dist < (INNER_R1 + OUTER_R0) / 2.0 ? 4 + seg : seg;
+        boolean inner = dist < (INNER_R1 + OUTER_R0) / 2.0;
+        int count = inner ? VoxelRegion.SIZES.length : SHAPES.length;
+        // Angle from straight up, clockwise, 0..1; segment i is centred on i / count.
+        double turn = (Math.atan2(dx, -dy) / (2 * Math.PI) + 1.0 + 0.5 / count) % 1.0;
+        int seg = Math.min(count - 1, (int) (turn * count));
+        return inner ? SIZE_BASE + seg : seg;
     }
 
     private void apply(int option) {
         if (option < 0) return;
-        if (option < 4) shape = SHAPES[option];
-        else size = VoxelRegion.SIZES[option - 4];
+        if (option < SIZE_BASE) shape = SHAPES[option];
+        else size = VoxelRegion.SIZES[option - SIZE_BASE];
         var player = Minecraft.getInstance().player;
         if (player == null) return;
         // Set it here too so the outline changes at once; the server confirms.
-        ToolMode.set(player, player.getMainHandItem(), shape, size);
+        ToolMode.set(player.getMainHandItem(), shape, size);
         PacketDistributor.sendToServer(new ToolModePayload(shape.ordinal(), size));
         Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
                 net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
@@ -73,19 +76,24 @@ public class ToolMenuScreen extends Screen {
         int hover = hovered(mx, my);
         VertexConsumer buf = g.bufferSource().getBuffer(RenderType.gui());
         Matrix4f m = g.pose().last().pose();
-        for (int i = 0; i < 4; i++) {
-            boolean chosen = SHAPES[i] == shape;
-            ring(buf, m, cx, cy, OUTER_R0, OUTER_R1, i, color(chosen, hover == i));
-            boolean sizeChosen = VoxelRegion.SIZES[i] == size;
-            ring(buf, m, cx, cy, INNER_R0, INNER_R1, i, color(sizeChosen, hover == 4 + i));
+        for (int i = 0; i < SHAPES.length; i++) {
+            ring(buf, m, cx, cy, OUTER_R0, OUTER_R1, i, SHAPES.length, color(SHAPES[i] == shape, hover == i));
+        }
+        for (int i = 0; i < VoxelRegion.SIZES.length; i++) {
+            ring(buf, m, cx, cy, INNER_R0, INNER_R1, i, VoxelRegion.SIZES.length,
+                    color(VoxelRegion.SIZES[i] == size, hover == SIZE_BASE + i));
         }
         g.flush();
-        for (int i = 0; i < 4; i++) {
-            double a = i * Math.PI / 2;
-            int ro = (OUTER_R0 + OUTER_R1) / 2, ri = (INNER_R0 + INNER_R1) / 2;
-            Component name = Component.translatable(SHAPES[i].key());
-            g.drawCenteredString(font, name, cx + (int) (Math.sin(a) * ro), cy - (int) (Math.cos(a) * ro) - 4, 0xFFFFFFFF);
-            g.drawCenteredString(font, Integer.toString(VoxelRegion.SIZES[i]), cx + (int) (Math.sin(a) * ri), cy - (int) (Math.cos(a) * ri) - 4, 0xFFFFFFFF);
+        int ro = (OUTER_R0 + OUTER_R1) / 2, ri = (INNER_R0 + INNER_R1) / 2;
+        for (int i = 0; i < SHAPES.length; i++) {
+            double a = i * 2 * Math.PI / SHAPES.length;
+            g.drawCenteredString(font, Component.translatable(SHAPES[i].key()),
+                    cx + (int) (Math.sin(a) * ro), cy - (int) (Math.cos(a) * ro) - 4, 0xFFFFFFFF);
+        }
+        for (int i = 0; i < VoxelRegion.SIZES.length; i++) {
+            double a = i * 2 * Math.PI / VoxelRegion.SIZES.length;
+            g.drawCenteredString(font, Integer.toString(VoxelRegion.SIZES[i]),
+                    cx + (int) (Math.sin(a) * ri), cy - (int) (Math.cos(a) * ri) - 4, 0xFFFFFFFF);
         }
         Component help = Component.translatable("gui.voxelizer.tool_menu.size_means." + shape.name().toLowerCase(java.util.Locale.ROOT), size);
         g.drawCenteredString(font, help, cx, cy + OUTER_R1 + 10, 0xFFE0E0E0);
@@ -96,10 +104,10 @@ public class ToolMenuScreen extends Screen {
         return hover ? 0xC0707070 : 0x90202020;
     }
 
-    /** One quarter of a ring (centred on up / right / down / left), drawn as thin quads. */
-    private static void ring(VertexConsumer buf, Matrix4f m, int cx, int cy, int r0, int r1, int quarter, int argb) {
-        double gap = 0.04;
-        double start = quarter * Math.PI / 2 - Math.PI / 4 + gap, end = start + Math.PI / 2 - 2 * gap;
+    /** Segment {@code index} of {@code count} around a ring (segment 0 centred straight up), drawn as thin quads. */
+    private static void ring(VertexConsumer buf, Matrix4f m, int cx, int cy, int r0, int r1, int index, int count, int argb) {
+        double gap = 0.04, span = 2 * Math.PI / count;
+        double start = index * span - span / 2 + gap, end = start + span - 2 * gap;
         int steps = 16;
         for (int k = 0; k < steps; k++) {
             double a0 = start + (end - start) * k / steps, a1 = start + (end - start) * (k + 1) / steps;

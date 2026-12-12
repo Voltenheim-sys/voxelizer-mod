@@ -37,14 +37,32 @@ public class VoxelBagItem extends Item {
         return bag.getOrDefault(ModDataComponents.BAG_CONTENTS.get(), BagContents.EMPTY);
     }
 
-    /** The first bag in the player's inventory (offhand included), or null. */
+    /** Inventory slot index of the offhand, as {@link net.minecraft.world.entity.player.Inventory#getItem} counts. */
+    public static final int OFFHAND_SLOT = 40;
+
+    /** The first bag in the player's inventory (offhand first), or null. */
     @Nullable
     public static ItemStack findBag(Player player) {
-        if (player.getOffhandItem().getItem() instanceof VoxelBagItem) return player.getOffhandItem();
-        for (ItemStack s : player.getInventory().items) {
-            if (s.getItem() instanceof VoxelBagItem) return s;
+        int slot = findBagSlot(player);
+        return slot < 0 ? null : player.getInventory().getItem(slot);
+    }
+
+    /** Slot of the first bag (offhand first, then hotbar and main inventory), or -1. */
+    public static int findBagSlot(Player player) {
+        if (player.getOffhandItem().getItem() instanceof VoxelBagItem) return OFFHAND_SLOT;
+        var items = player.getInventory().items;
+        for (int i = 0; i < items.size(); i++) {
+            if (items.get(i).getItem() instanceof VoxelBagItem) return i;
         }
-        return null;
+        return -1;
+    }
+
+    /** The bag in a slot, or null if that slot no longer holds one. */
+    @Nullable
+    public static ItemStack bagAt(Player player, int slot) {
+        if (slot != OFFHAND_SLOT && (slot < 0 || slot >= player.getInventory().items.size())) return null;
+        ItemStack s = player.getInventory().getItem(slot);
+        return s.getItem() instanceof VoxelBagItem ? s : null;
     }
 
     @Override
@@ -85,7 +103,7 @@ public class VoxelBagItem extends Item {
         }
         // Plain right-click in the air opens the bag screen (client only; the server does nothing).
         if (level.isClientSide) {
-            com.voxelizer.client.BagScreen.open(hand);
+            com.voxelizer.client.BagScreen.open(hand == InteractionHand.OFF_HAND ? OFFHAND_SLOT : player.getInventory().selected);
         }
         return InteractionResultHolder.sidedSuccess(bag, level.isClientSide);
     }

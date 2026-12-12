@@ -29,7 +29,7 @@ public record ToolModePayload(int shape, int size) implements CustomPacketPayloa
             var stack = player.getMainHandItem();
             if (!ToolMode.applies(stack)) return;
             ToolShape shape = ToolShape.byId(payload.shape());
-            ToolMode.set(player, stack, shape, payload.size());
+            ToolMode.set(stack, shape, payload.size());
             player.displayClientMessage(Component.translatable("message.voxelizer.tool_mode",
                     Component.translatable(shape.key()), ToolMode.size(player, stack)), true);
         });

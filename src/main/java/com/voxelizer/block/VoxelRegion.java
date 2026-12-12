@@ -67,16 +67,6 @@ public record VoxelRegion(BlockPos pos, int x0, int y0, int z0, int x1, int y1, 
                 lo[axis.ordinal()] = 0;
                 hi[axis.ordinal()] = N;
             }
-            case SPHERE -> {
-                double r = s - 0.5;
-                int reach = (int) Math.ceil(r);
-                for (int a = 0; a < 3; a++) {
-                    lo[a] = Math.max(0, h[a] - reach);
-                    hi[a] = Math.min(N, h[a] + reach + 1);
-                }
-                return new VoxelRegion(pos, lo[0], lo[1], lo[2], hi[0], hi[1], hi[2],
-                        h[0] + 0.5, h[1] + 0.5, h[2] + 0.5, r * r + 1.0E-6);
-            }
         }
         return new VoxelRegion(pos, lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], 0, 0, 0, -1);
     }

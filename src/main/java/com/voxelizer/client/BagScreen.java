@@ -11,7 +11,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -22,24 +21,38 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public class BagScreen extends Screen {
     private static final int COLS = 9, ROWS = 6, CELL = 18, PAD = 8, TITLE_H = 14, FOOT_H = 14;
-    private final InteractionHand hand;
+    private final int slot;
     private int scrollRow;
     private int left, top, panelW, panelH;
 
-    public static void open(InteractionHand hand) {
-        Minecraft.getInstance().setScreen(new BagScreen(hand));
+    /** Opens the bag in an inventory slot (see {@link VoxelBagItem#OFFHAND_SLOT}). */
+    public static void open(int slot) {
+        Minecraft.getInstance().setScreen(new BagScreen(slot));
     }
 
-    private BagScreen(InteractionHand hand) {
+    /** Opens the first bag the player carries, if any. Returns false when there is none. */
+    public static boolean openFirst() {
+        var player = Minecraft.getInstance().player;
+        if (player == null) return false;
+        int slot = VoxelBagItem.findBagSlot(player);
+        if (slot < 0) {
+            player.displayClientMessage(Component.translatable("message.voxelizer.no_bag"), true);
+            return false;
+        }
+        open(slot);
+        return true;
+    }
+
+    private BagScreen(int slot) {
         super(Component.translatable("gui.voxelizer.voxel_bag"));
-        this.hand = hand;
+        this.slot = slot;
     }
 
     private BagContents contents() {
         var player = Minecraft.getInstance().player;
         if (player == null) return BagContents.EMPTY;
-        ItemStack bag = player.getItemInHand(hand);
-        return bag.getItem() instanceof VoxelBagItem ? VoxelBagItem.contents(bag) : null;
+        ItemStack bag = VoxelBagItem.bagAt(player, slot);
+        return bag == null ? null : VoxelBagItem.contents(bag);
     }
 
     @Override
@@ -144,7 +157,7 @@ public class BagScreen extends Screen {
         if (c != null && (button == 0 || button == 1)) {
             int i = indexAt(mx, my, c);
             if (i >= 0) {
-                PacketDistributor.sendToServer(new BagActionPayload(hand == InteractionHand.OFF_HAND,
+                PacketDistributor.sendToServer(new BagActionPayload(slot,
                         c.entries().get(i).material(), button == 1));
                 Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
                         net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
@@ -164,7 +177,7 @@ public class BagScreen extends Screen {
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         // The inventory key closes it too, like a container screen.
-        if (minecraft != null && minecraft.options.keyInventory.matches(key, scan)) {
+        if (minecraft != null && (minecraft.options.keyInventory.matches(key, scan) || ToolMenuKey.BAG_KEY.matches(key, scan))) {
             onClose();
             return true;
         }

@@ -24,8 +24,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Carves voxels out of a voxel space. Left- or right-click a space to cut a cube of 1, 2, 4 or 8 voxels;
- * sneak + right-click the air to change the size. The cut voxels go to your inventory.
+ * The sculpting tool. Left-click a voxel space to carve (voxels go to your bag, or your inventory
+ * without one); right-click to add voxels of the material picked in your bag. Both use the shape
+ * and size from the tool menu. Sneak + right-click the air to change the size.
  */
 public class ChiselItem extends Item {
     public ChiselItem(Properties properties) {
@@ -36,17 +37,38 @@ public class ChiselItem extends Item {
         return VoxelRegion.sanitize(stack.getOrDefault(ModDataComponents.TOOL_SIZE.get(), 1));
     }
 
+    /**
+     * Right-click places voxels of the bag's selected material, in the chisel's shape and size.
+     * Works on any block face, like a voxel item: an empty spot in front becomes a new space.
+     */
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
-        if (!(level.getBlockState(pos).getBlock() instanceof VoxelSpaceBlock)) {
-            return InteractionResult.PASS;
+        Player player = context.getPlayer();
+        if (player == null) return InteractionResult.PASS;
+        ItemStack bag = VoxelBagItem.findBag(player);
+        BagContents.Entry entry = bag == null ? null : VoxelBagItem.contents(bag).selectedEntry();
+        if (entry == null) {
+            if (context.getLevel().isClientSide) {
+                player.displayClientMessage(Component.translatable(bag == null ? "message.voxelizer.no_bag" : "message.voxelizer.bag_empty"), true);
+            }
+            return InteractionResult.FAIL;
         }
+        Level level = context.getLevel();
+        ItemStack chisel = context.getItemInHand();
+        BlockHitResult hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(),
+                context.getClickedPos(), context.isInside());
+        VoxelRegion region = ToolMode.region(player, chisel, hit, true);
+        if (!player.mayUseItemAt(region.pos(), context.getClickedFace(), chisel)) return InteractionResult.FAIL;
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        BlockHitResult hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), pos, context.isInside());
-        return carve(level, context.getPlayer(), context.getItemInHand(), context.getHand(), hit)
-                ? InteractionResult.CONSUME : InteractionResult.FAIL;
+
+        boolean creative = player.getAbilities().instabuild;
+        int placed = VoxelOps.place(level, region, entry.material(), creative ? Integer.MAX_VALUE : entry.count(),
+                player, context.getClickedFace());
+        if (placed <= 0) return InteractionResult.FAIL;
+        if (!creative) {
+            bag.set(ModDataComponents.BAG_CONTENTS.get(), VoxelBagItem.contents(bag).remove(entry.material(), placed));
+        }
+        return InteractionResult.CONSUME;
     }
 
     /**
@@ -64,7 +86,8 @@ public class ChiselItem extends Item {
 
         Object2IntMap<BlockState> removed = VoxelOps.carve(level, region);
         if (removed.isEmpty()) return false;
-        if (player == null || !player.getAbilities().instabuild) {
+        // A bag collects even in creative (so you can build with what you carve); loose items don't.
+        if (player == null || !player.getAbilities().instabuild || VoxelBagItem.findBag(player) != null) {
             VoxelOps.giveVoxels(level, pos, player, removed);
         }
         if (player != null) {

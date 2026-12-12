@@ -282,9 +282,6 @@ public final class VoxelGameTests {
         h.assertTrue(line.volume() == 16 && line.z0() == 0 && line.z1() == 16, "line on top runs the way you face: " + line);
         VoxelRegion sideLine = VoxelRegion.target(side, com.voxelizer.block.ToolShape.LINE, 1, false, Direction.SOUTH);
         h.assertTrue(sideLine.volume() == 16 && sideLine.x0() == 0 && sideLine.x1() == 16, "line on a side runs across it: " + sideLine);
-        int ball = VoxelRegion.target(top, com.voxelizer.block.ToolShape.SPHERE, 2, false, Direction.NORTH).volume();
-        h.assertTrue(ball == 14, "radius-1.5 ball cut at the top face is 14 voxels, got " + ball);
-        h.assertTrue(VoxelRegion.target(top, com.voxelizer.block.ToolShape.SPHERE, 1, false, Direction.NORTH).volume() == 1, "size-1 ball is one voxel");
 
         // Carving a plane really empties the layer and conserves voxels.
         ServerLevel level = h.getLevel();
@@ -296,6 +293,37 @@ public final class VoxelGameTests {
         VoxelSpaceBlockEntity be = (VoxelSpaceBlockEntity) level.getBlockEntity(abs);
         h.assertTrue(out.getInt(Blocks.STONE.defaultBlockState()) == 256, "a 1-thick plane gives 256 voxels");
         h.assertTrue(be.storage().filledCount() == VoxelOps.FULL - 256 && !be.storage().isFilled(3, 15, 11), "top layer gone");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void chiselCarvesIntoBagAndPlacesFromIt(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        h.setBlock(MID, Blocks.STONE);
+        BlockPos abs = h.absolutePos(MID);
+        VoxelOps.convert(level, abs, null);
+
+        // Creative on purpose: the bag still collects there.
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
+        var chisel = new net.minecraft.world.item.ItemStack(com.voxelizer.registry.ModItems.CHISEL.get());
+        com.voxelizer.item.ToolMode.set(chisel, com.voxelizer.block.ToolShape.LINE, 1);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, chisel);
+        player.getInventory().setItem(9, new net.minecraft.world.item.ItemStack(com.voxelizer.registry.ModItems.VOXEL_BAG.get()));
+
+        var top = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(abs).add(0.53, 1.0, 0.53), Direction.UP, abs, false);
+        h.assertTrue(com.voxelizer.item.ChiselItem.carve(level, player, chisel, net.minecraft.world.InteractionHand.MAIN_HAND, top), "carve succeeds");
+        var bag = player.getInventory().getItem(9);
+        h.assertTrue(com.voxelizer.item.VoxelBagItem.contents(bag).count(Blocks.STONE.defaultBlockState()) == 16,
+                "a 16-voxel line went into the bag, got " + com.voxelizer.item.VoxelBagItem.contents(bag));
+
+        // Right-click with the chisel puts them back from the bag, same shape.
+        var ctx = new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(abs).add(0.53, 15.0 / 16, 0.53), Direction.UP, abs, false));
+        player.getAbilities().instabuild = false;
+        var result = chisel.useOn(ctx);
+        VoxelSpaceBlockEntity be = (VoxelSpaceBlockEntity) level.getBlockEntity(abs);
+        h.assertTrue(be.storage().filledCount() == VoxelOps.FULL, "line refilled (" + result + ", " + be.storage().filledCount() + ")");
+        h.assertTrue(com.voxelizer.item.VoxelBagItem.contents(bag).total() == 0, "bag paid for it");
         h.succeed();
     }
 }
